@@ -5,49 +5,49 @@
             "name": "Run Plunger Chicken",
             "type": "godot",
             "request": "launch",
-            "project": "${workspaceFolder}/games/plunger-chicken",
+            "project": "${workspaceFolder}/labs/plunger-chicken",
             "scene": "main"
         },
         {
             "name": "Run Plunger Chicken 3D",
             "type": "godot",
             "request": "launch",
-            "project": "${workspaceFolder}/games/plunger-chicken-3d",
+            "project": "${workspaceFolder}/labs/plunger-chicken-3d",
             "scene": "main"
         },
         {
             "name": "Run Pip's Platformer",
             "type": "godot",
             "request": "launch",
-            "project": "${workspaceFolder}/games/pips-platformer",
+            "project": "${workspaceFolder}/labs/pips-platformer",
             "scene": "main"
         },
         {
             "name": "Run Pip's 3D Adventure",
             "type": "godot",
             "request": "launch",
-            "project": "${workspaceFolder}/games/pips-3d-adventure",
+            "project": "${workspaceFolder}/labs/pips-3d-adventure",
             "scene": "main"
         },
         {
             "name": "Run Dino Walk",
             "type": "godot",
             "request": "launch",
-            "project": "${workspaceFolder}/games/dino-walk",
+            "project": "${workspaceFolder}/labs/dino-walk",
             "scene": "main"
         },
         {
             "name": "Run Dino Cartoon",
             "type": "godot",
             "request": "launch",
-            "project": "${workspaceFolder}/games/dino-cartoon",
+            "project": "${workspaceFolder}/labs/dino-cartoon",
             "scene": "main"
         },
         {
             "name": "Run current scene",
             "type": "godot",
             "request": "launch",
-            "project": "${workspaceFolder}/games/pips-platformer",
+            "project": "${workspaceFolder}/labs/pips-platformer",
             "scene": "current"
         }
     ]
