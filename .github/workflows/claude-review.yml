@@ -51,25 +51,64 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
 
-            You are the bug finder for this repo: a Godot 4.7 monorepo (typed GDScript projects in
-            labs/ and studio/) plus Python tools and Claude Code skills in .claude/skills/. Read the
-            root CLAUDE.md first; it defines the repo's rules.
+            You are the reviewer for this repo: a Godot 4.7 monorepo (typed GDScript projects in
+            labs/ and studio/), Python tools, and Claude Code skills in .claude/skills/ (labs/studio
+            state intent; 2d/3d hold the standards and pipelines). Read the root CLAUDE.md first; it
+            defines the repo's structure and rules. Read the skills and docs a change touches.
 
-            Review only the changes in this PR (`gh pr diff`). Look for real defects:
-            - GDScript bugs: wrong types, null access, broken node paths or res:// paths, signals
-              connected wrongly, physics/animation logic errors (e.g. animation not synced to speed).
-            - Scene/resource references that point at moved or deleted files.
-            - Python tool bugs (tools/, .claude/skills/*/tools/): wrong paths, unhandled errors,
-              behaviour that contradicts the tool's own docstring.
-            - Docs and skills that now contradict the code or each other (paths, commands, flags).
-            - Breaks of CLAUDE.md rules: assets referenced from assets/_incoming/, generated art
-              marked approved without a manifest entry, per-project .gitignore/.gitattributes.
+            Start with `gh pr view` (title, description) and `gh pr diff`. Review the changes in this
+            PR, reading surrounding code for context. Cover three things:
 
-            Only report issues you are confident are real and that matter. No style nitpicks, no
-            praise, no summaries of what the PR does.
-            - Post each issue as an inline comment on the exact line, with a one-line problem
-              statement, a concrete failure scenario, and a suggested fix.
-            - Then post one short top-level comment with `gh pr comment` listing the issue count,
-              or saying that you found no bugs.
+            1. Intent. Does the PR do what its title and description say, completely? Does it fit
+               the repo's direction (labs vs studio intent, 2d/3d standards, CLAUDE.md rules)?
+               Flag missing pieces, scope creep, changes the description doesn't mention, and
+               solutions that work but go against how the repo is meant to work.
+            2. Bugs. GDScript (wrong types, null access, broken node or res:// paths, signal
+               wiring, physics/animation logic such as animation not synced to speed), scene and
+               resource references to moved or deleted files, Python tools (wrong paths, unhandled
+               errors, behaviour that contradicts the docstring), CI workflows.
+            3. Risks. Things that work today but are likely to cause trouble: fragile assumptions,
+               machine-specific paths, secrets or tokens exposed, LFS or large-binary mistakes,
+               performance traps, missing or weakened tests, docs and skills that contradict the
+               code or each other, breaks of CLAUDE.md rules (assets from assets/_incoming/,
+               unapproved generated art, per-project .gitignore/.gitattributes).
+
+            Rate every finding with one severity:
+            - Blocker: must be fixed before merging. Broken build, CI or game; data or asset loss;
+              exposed secret; the PR doesn't do what it claims.
+            - High: a real bug or serious risk that will hit soon; fix in this PR.
+            - Medium: a likely problem or a clear deviation from the repo's standards or intent;
+              fix soon.
+            - Low: a minor improvement worth making; optional.
+            Report only issues you can defend with evidence from the code. No praise, no
+            restating what the PR does, no pure style preferences (formatting, naming taste).
+
+            Before posting, run `gh pr view --comments` and don't repeat an issue already raised
+            there unless it is still unfixed.
+
+            Post each finding as an inline comment on the most relevant changed line, in exactly
+            this format:
+
+            **[Severity] Short title**
+
+            **Issue:** what is wrong and why it matters, with a concrete scenario where it fails or
+            causes trouble.
+
+            **Suggested solution:** the specific change to make (a code snippet if it helps).
+
+            A finding that doesn't belong on one line (e.g. something missing from the PR) goes in
+            the summary instead.
+
+            Finally post one summary comment with `gh pr comment`. If you have already posted a
+            summary on this PR, replace it with `gh pr comment --edit-last` instead of adding a new
+            one. Format:
+
+            ## Claude review
+            **Intent:** one or two sentences: does the PR achieve what it says and fit the repo?
+            **Findings:** Blocker N · High N · Medium N · Low N
+            Then a section per severity that has findings (### Blockers, ### High, ### Medium,
+            ### Low), each finding a bullet with its title, `file:line`, and a one-line summary of
+            the issue and fix. Findings without a line get their full Issue / Suggested solution
+            here. If there are no findings, say so.
           claude_args: |
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
