@@ -21,7 +21,7 @@ jobs:
     name: Repo tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v5
         with:
@@ -38,7 +38,7 @@ jobs:
     # Windows, because the Rigby2D GDExtension in labs/dino-cartoon only ships a Windows build.
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       # Pull LFS files (textures, models, the Rigby2D DLL) through a cache to save LFS bandwidth.
       - name: List LFS objects

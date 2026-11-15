@@ -35,7 +35,7 @@ jobs:
             echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not set; skipping the Claude review."
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         if: steps.token.outputs.present == 'true'
         with:
           fetch-depth: 1
