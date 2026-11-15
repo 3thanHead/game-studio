@@ -1,0 +1,43 @@
+{
+  "_doc": "Art style presets. concept = appended to the concept prompt; keep = extra words for every part edit; matte = soft (anti-aliased edges, despill) or hard (pixel art); filter = Godot texture filter (linear or nearest).",
+  "storybook": {
+    "concept": "storybook illustration, soft painterly digital painting, gentle visible brush texture, warm soft lighting, clean readable silhouette, hand-painted game character art",
+    "keep": "same soft painterly brushwork and lighting",
+    "matte": "soft", "filter": "linear"
+  },
+  "anime_cel": {
+    "concept": "anime style cel-shaded illustration, crisp clean lineart, flat cel shading with two-tone shadows, vibrant colors, 2D game character art",
+    "keep": "same clean lineart and cel shading",
+    "matte": "soft", "filter": "linear"
+  },
+  "ink_watercolor": {
+    "concept": "ink and watercolor illustration, loose expressive ink linework, transparent watercolor washes, subtle paper grain, character concept art",
+    "keep": "same ink lines and watercolor washes, crisp edges against the background",
+    "matte": "soft", "filter": "linear"
+  },
+  "flat_vector": {
+    "concept": "flat vector illustration, bold simple geometric shapes, no outlines, limited modern color palette, subtle gradients, polished mobile game character art",
+    "keep": "same flat vector shapes and colors",
+    "matte": "soft", "filter": "linear"
+  },
+  "comic_ink": {
+    "concept": "western comic book art, bold black ink outlines, dynamic hatching, flat saturated colors, graphic novel character design",
+    "keep": "same bold ink outlines and flat comic colors",
+    "matte": "soft", "filter": "linear"
+  },
+  "dark_fantasy": {
+    "concept": "dark fantasy hand-painted game art, dramatic rim lighting, rich material textures, muted earthy palette with one accent color, detailed character illustration",
+    "keep": "same hand-painted textures and dramatic lighting",
+    "matte": "soft", "filter": "linear"
+  },
+  "gouache": {
+    "concept": "gouache painting, matte opaque brush strokes, chunky simplified forms, cozy pastel palette, illustrated adventure game character",
+    "keep": "same matte gouache brush strokes",
+    "matte": "soft", "filter": "linear"
+  },
+  "pixel_art": {
+    "concept": "pixel art, 16-bit style, limited palette, clean outlines, flat shading, game sprite",
+    "keep": "same pixel art style, same pixel size",
+    "matte": "hard", "filter": "nearest"
+  }
+}

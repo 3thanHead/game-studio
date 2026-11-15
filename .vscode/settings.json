@@ -1,0 +1,8 @@
+{
+    "godotTools.editorPath.godot4": "C:\\Users\\ethan\\Downloads\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64\\Godot_v4.7.2-stable_mono_win64.exe",
+
+    // Start a hidden Godot editor just for the GDScript language server,
+    // so code completion works without the editor window open.
+    "godotTools.lsp.headless": true,
+    "godotTools.lsp.serverPort": 6005
+}

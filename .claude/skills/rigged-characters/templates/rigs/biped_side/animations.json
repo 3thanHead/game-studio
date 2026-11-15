@@ -1,0 +1,153 @@
+{
+  "_doc": [
+    "Character-agnostic animations for biped_side. Every animation lists key times once; each track",
+    "gives one value per key. rot = degrees ADDED to the bone's rest rotation (positive = clockwise =",
+    "hanging limb forward; for the hip/head positive leans BACK). pos = [dx, dy] offset as a fraction",
+    "of the character's height_px (negative dy = up). Bones not listed hold their rest pose.",
+    "Missing bones (e.g. no tail) are skipped, so any character built on this rig can use the file.",
+    "walk and run have a 'gait' block: tools/gait.py generates their keys (foot-planting IK from the character's real leg lengths) at every build, see its docstring for the parameters. Their rot/pos/keys here are placeholders."
+  ],
+  "idle": {
+    "length": 1.6,
+    "loop": true,
+    "keys": [0, 0.8, 1.6],
+    "rot": {
+      "hip": [0, 1, 0],
+      "head": [0, -3, 0],
+      "arm_front_upper": [0, 3, 0],
+      "arm_front_lower": [0, 4, 0],
+      "arm_back_upper": [0, -3, 0],
+      "tail": [0, 8, 0]
+    },
+    "pos": {
+      "hip": [
+        [0, 0],
+        [0, 0.006],
+        [0, 0]
+      ]
+    }
+  },
+  "walk": {
+    "length": 1.0,
+    "loop": true,
+    "keys": [0, 1.0],
+    "gait": {
+      "samples": 40,
+      "stride": 1.05,
+      "_poses_doc": "leg A over one cycle (10 equal steps, 6 on the ground = 60% duty, so both feet share the ground for 10% after each heel strike like a real walk); leg B plays the same poses half a cycle later. Contact, down (body sinks, rear toe still rolling on the ground), passing (support leg straight, body rising, swing foot skims), up (highest), then the toe-off and swing.",
+      "poses": [
+        {"name": "contact", "fx": 0.5, "lift": 0, "foot": 6, "stance": true},
+        {"name": "down", "fx": 0.3333, "lift": 0, "foot": 0, "stance": true},
+        {"name": "rise", "fx": 0.1667, "lift": 0, "foot": 0, "stance": true},
+        {"name": "passing", "fx": 0.0, "lift": 0, "foot": 0, "stance": true},
+        {"name": "up", "fx": -0.1667, "lift": 0, "foot": -3, "stance": true},
+        {"name": "heel peel (other contact)", "fx": -0.3333, "lift": 0, "foot": -8, "stance": true},
+        {"name": "toe-off (other down)", "fx": -0.5, "lift": 0, "foot": -18, "stance": true},
+        {"name": "lift (other rise)", "fx": -0.3, "lift": 0.05, "foot": -12},
+        {"name": "passing swing", "fx": 0.0, "lift": 0.065, "foot": -3},
+        {"name": "reach", "fx": 0.36, "lift": 0.035, "foot": 6}
+      ],
+      "hip": [0, -0.03, 0.08, 0.14, 0.13, 0, -0.03, 0.08, 0.14, 0.13],
+      "lean": [-6, -8, -7, -5, -5, -6, -8, -7, -5, -5],
+      "arm": 38,
+      "weapon_arm": 0.4,
+      "elbow": [12, 30],
+      "weapon_tilt": 8,
+      "tail": 8,
+      "max_extend": 0.965,
+      "_feet_doc": "Feet land nearly flat (impact), stay flat while planted, peel only slightly at push-off and skim low through the swing (drag) - avoid big foot angles, they read as flippy.",
+      "overlap": {"head_bob": -4, "head_lag": 0.06, "arm_bob": 3, "arm_lag": 0.06, "hand_bob": 6, "hand_lag": 0.09, "weapon_bob": -5, "weapon_lag": 0.12, "tail_bob": 7, "tail_lag": 0.15}
+    }
+  },
+  "run": {
+    "length": 0.5,
+    "loop": true,
+    "keys": [0, 0.5],
+    "gait": {
+      "samples": 16,
+      "stride": 1.45,
+      "duty": 0.36,
+      "lift": 0.42,
+      "extend": 0.84,
+      "bob": 0.1,
+      "lean": -12,
+      "pitch": 3,
+      "heel": 4,
+      "toe": 20,
+      "arm": 50,
+      "weapon_arm": 0.3,
+      "elbow": [35, 20],
+      "tail": 12,
+      "weapon_tilt": 75
+    }
+  },
+  "attack": {
+    "length": 0.5,
+    "loop": false,
+    "keys": [0, 0.12, 0.24, 0.5],
+    "rot": {
+      "arm_front_upper": [0, -140, 50, 0],
+      "arm_front_lower": [0, -30, 0, 0],
+      "weapon": [0, 0, 10, 0],
+      "arm_back_upper": [0, 25, -20, 0],
+      "hip": [0, 6, -8, 0],
+      "head": [0, -4, 6, 0],
+      "leg_front_upper": [0, 5, 25, 0],
+      "leg_front_lower": [0, 0, -15, 0],
+      "leg_back_upper": [0, -5, -15, 0],
+      "tail": [0, -10, 15, 0]
+    },
+    "pos": {
+      "hip": [
+        [0, 0],
+        [0.01, 0],
+        [-0.03, 0.01],
+        [0, 0]
+      ]
+    }
+  },
+  "hurt": {
+    "length": 0.35,
+    "loop": false,
+    "keys": [0, 0.08, 0.35],
+    "rot": {
+      "hip": [0, 12, 0],
+      "head": [0, 12, 0],
+      "arm_front_upper": [0, -25, 0],
+      "arm_back_upper": [0, -30, 0],
+      "tail": [0, 20, 0],
+      "leg_front_upper": [0, 10, 0]
+    },
+    "pos": {
+      "hip": [
+        [0, 0],
+        [0.04, 0],
+        [0, 0]
+      ]
+    }
+  },
+  "death": {
+    "length": 1.0,
+    "loop": false,
+    "keys": [0, 0.25, 0.7, 1.0],
+    "rot": {
+      "hip": [0, 15, 80, 90],
+      "head": [0, 10, -10, -15],
+      "leg_front_upper": [0, 10, 30, 30],
+      "leg_back_upper": [0, 5, 20, 20],
+      "leg_front_lower": [0, -10, -5, -5],
+      "arm_front_upper": [0, -40, -70, -70],
+      "arm_back_upper": [0, -40, -60, -60],
+      "weapon": [0, 0, 40, 60],
+      "tail": [0, 15, -20, -20]
+    },
+    "pos": {
+      "hip": [
+        [0, 0],
+        [0.03, 0.02],
+        [0.15, 0.19],
+        [0.18, 0.23]
+      ]
+    }
+  }
+}

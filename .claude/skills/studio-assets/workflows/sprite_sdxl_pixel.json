@@ -1,0 +1,62 @@
+{
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": { "title": "CHECKPOINT" },
+    "inputs": { "ckpt_name": "sd_xl_base_1.0.safetensors" }
+  },
+  "10": {
+    "class_type": "LoraLoader",
+    "_meta": { "title": "LORA" },
+    "inputs": {
+      "lora_name": "pixel-art-xl.safetensors",
+      "strength_model": 1.0,
+      "strength_clip": 1.0,
+      "model": ["4", 0],
+      "clip": ["4", 1]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "POSITIVE" },
+    "inputs": { "text": "pixel art, game sprite", "clip": ["10", 1] }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "NEGATIVE" },
+    "inputs": {
+      "text": "blurry, photo, realistic, 3d render, text, watermark, signature, frame, border, multiple characters, sprite sheet, collage, grid, cropped, shadow, drop shadow, ground, scenery",
+      "clip": ["10", 1]
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "_meta": { "title": "LATENT" },
+    "inputs": { "width": 1024, "height": 1024, "batch_size": 1 }
+  },
+  "3": {
+    "class_type": "KSampler",
+    "_meta": { "title": "SAMPLER" },
+    "inputs": {
+      "seed": 0,
+      "steps": 30,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0,
+      "model": ["10", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0]
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "DECODE" },
+    "inputs": { "samples": ["3", 0], "vae": ["4", 2] }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "_meta": { "title": "SAVE" },
+    "inputs": { "filename_prefix": "claude", "images": ["8", 0] }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": { "title": "CHECKPOINT" },
+    "inputs": { "unet_name": "flux1-dev-kontext_fp8_scaled.safetensors", "weight_dtype": "default" }
+  },
+  "2": {
+    "class_type": "DualCLIPLoader",
+    "_meta": { "title": "CLIP" },
+    "inputs": { "clip_name1": "clip_l.safetensors", "clip_name2": "t5xxl_fp8_e4m3fn_scaled.safetensors", "type": "flux", "device": "default" }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "_meta": { "title": "VAE" },
+    "inputs": { "vae_name": "ae.safetensors" }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "POSITIVE" },
+    "inputs": { "text": "", "clip": ["2", 0] }
+  },
+  "5": {
+    "class_type": "FluxGuidance",
+    "_meta": { "title": "GUIDANCE" },
+    "inputs": { "conditioning": ["4", 0], "guidance": 3.5 }
+  },
+  "6": {
+    "class_type": "ConditioningZeroOut",
+    "_meta": { "title": "NEGATIVE" },
+    "inputs": { "conditioning": ["4", 0] }
+  },
+  "7": {
+    "class_type": "EmptySD3LatentImage",
+    "_meta": { "title": "LATENT" },
+    "inputs": { "width": 1024, "height": 1024, "batch_size": 2 }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "_meta": { "title": "SAMPLER" },
+    "inputs": {
+      "model": ["1", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0],
+      "seed": 1, "steps": 24, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "DECODE" },
+    "inputs": { "samples": ["8", 0], "vae": ["3", 0] }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "_meta": { "title": "SAVE" },
+    "inputs": { "images": ["9", 0], "filename_prefix": "claude/concept" }
+  }
+}

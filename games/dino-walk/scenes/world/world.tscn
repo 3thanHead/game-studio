@@ -1,0 +1,787 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/world/grass_scatter.gd" id="2_grass"]
+[ext_resource type="Script" path="res://scripts/camera/orbit_camera.gd" id="3_camera"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="4_ground"]
+[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="5_grass"]
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="6_water"]
+[ext_resource type="PackedScene" path="res://scenes/dinosaur/dinosaur.tscn" id="7_dino"]
+[ext_resource type="PackedScene" path="res://scenes/props/tree_conifer.tscn" id="8_conifer"]
+[ext_resource type="PackedScene" path="res://scenes/props/tree_broadleaf.tscn" id="9_broadleaf"]
+[ext_resource type="PackedScene" path="res://scenes/props/rock.tscn" id="10_rock"]
+[ext_resource type="Script" path="res://scripts/world/hud.gd" id="12_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.32, 0.5, 0.78, 1)
+sky_horizon_color = Color(0.72, 0.78, 0.82, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.17, 1)
+ground_horizon_color = Color(0.72, 0.78, 0.82, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.5
+glow_enabled = true
+glow_intensity = 0.3
+glow_bloom = 0.05
+fog_enabled = true
+fog_light_color = Color(0.66, 0.73, 0.8, 1)
+fog_density = 0.006
+fog_aerial_perspective = 0.6
+fog_sky_affect = 0.25
+adjustment_enabled = true
+adjustment_saturation = 1.08
+
+[sub_resource type="FastNoiseLite" id="ground_noise"]
+frequency = 0.008
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="ground_noise_tex"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("ground_noise")
+
+[sub_resource type="ShaderMaterial" id="ground_mat"]
+render_priority = 0
+shader = ExtResource("4_ground")
+shader_parameter/noise_tex = SubResource("ground_noise_tex")
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+material = SubResource("ground_mat")
+size = Vector2(500, 500)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(140, 1, 140)
+
+[sub_resource type="ShaderMaterial" id="grass_mat"]
+render_priority = 0
+shader = ExtResource("5_grass")
+
+[sub_resource type="FastNoiseLite" id="ripple_noise"]
+frequency = 0.03
+
+[sub_resource type="NoiseTexture2D" id="ripple_tex"]
+width = 256
+height = 256
+seamless = true
+as_normal_map = true
+bump_strength = 6.0
+noise = SubResource("ripple_noise")
+
+[sub_resource type="ShaderMaterial" id="water_mat"]
+render_priority = 0
+shader = ExtResource("6_water")
+shader_parameter/ripple_normal = SubResource("ripple_tex")
+
+[sub_resource type="CylinderMesh" id="pond_mesh"]
+material = SubResource("water_mat")
+top_radius = 7.6
+bottom_radius = 7.6
+height = 0.04
+radial_segments = 48
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="mud_mat"]
+albedo_color = Color(0.2, 0.16, 0.1, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="mud_mesh"]
+material = SubResource("mud_mat")
+top_radius = 8.6
+bottom_radius = 8.6
+height = 0.03
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="pond_shape"]
+radius = 7.6
+height = 8.0
+
+[sub_resource type="StandardMaterial3D" id="hill_mat"]
+albedo_color = Color(0.17, 0.24, 0.11, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="hill_mesh"]
+material = SubResource("hill_mat")
+radius = 1.0
+height = 2.0
+radial_segments = 32
+rings = 16
+
+[sub_resource type="SphereShape3D" id="camera_probe"]
+radius = 0.4
+
+[sub_resource type="NavigationMesh" id="navmesh"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 4.0
+agent_radius = 1.5
+agent_max_climb = 0.5
+filter_baking_aabb = AABB(-62, -2, -62, 124, 12, 124)
+
+[node name="World" type="Node3D" node_paths=PackedStringArray("navigation_region")]
+script = ExtResource("1_world")
+navigation_region = NodePath("NavigationRegion3D")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, 0, -0.5736, -0.3838, 0.7431, -0.5481, 0.4263, 0.6691, 0.6087, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.4
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 120.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("navmesh")
+
+[node name="Ground" type="StaticBody3D" parent="NavigationRegion3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/Ground"]
+mesh = SubResource("ground_mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="PondBlocker" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 4, -12.0)
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion3D/PondBlocker"]
+shape = SubResource("pond_shape")
+
+[node name="Props" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="Broadleaf001" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.3896, 0, -0.6912, 0, 0.7935, 0, 0.6912, 0, -0.3896, -10.92, 0, 21.82)
+
+[node name="Conifer001" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.5123, 0, -0.9217, 0, 1.0545, 0, 0.9217, 0, 0.5123, -34.3, 0, -7.87)
+
+[node name="Conifer002" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.8043, 0, -0.0145, 0, 0.8044, 0, 0.0145, 0, 0.8043, 36.92, 0, 8.86)
+
+[node name="Conifer003" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.1646, 0, -0.8685, 0, 0.8839, 0, 0.8685, 0, -0.1646, -45.52, 0, 23.37)
+
+[node name="Broadleaf002" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.5881, 0, -0.7939, 0, 0.988, 0, 0.7939, 0, -0.5881, -38, 0, -39.18)
+
+[node name="Conifer004" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.7888, 0, 0.2264, 0, 0.8207, 0, -0.2264, 0, 0.7888, 20.03, 0, -24.69)
+
+[node name="Conifer005" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.7834, 0, -0.7707, 0, 1.099, 0, 0.7707, 0, 0.7834, -18.27, 0, 47.46)
+
+[node name="Conifer006" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.7679, 0, 0.1753, 0, 0.7877, 0, -0.1753, 0, 0.7679, -22.8, 0, -27.18)
+
+[node name="Broadleaf003" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.2662, 0, -0.9707, 0, 1.0066, 0, 0.9707, 0, 0.2662, 25.66, 0, 10.09)
+
+[node name="Conifer007" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.5774, 0, -0.7289, 0, 0.9299, 0, 0.7289, 0, -0.5774, -17.08, 0, 40.05)
+
+[node name="Conifer008" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.4759, 0, 0.9858, 0, 1.0947, 0, -0.9858, 0, 0.4759, 13.01, 0, -45.45)
+
+[node name="Broadleaf004" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.4034, 0, 0.8299, 0, 0.9228, 0, -0.8299, 0, 0.4034, -51.9, 0, -8.29)
+
+[node name="Conifer009" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.0974, 0, -0.4959, 0, 1.2043, 0, 0.4959, 0, -1.0974, 22.13, 0, -2.77)
+
+[node name="Conifer010" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.0962, 0, -0.3505, 0, 1.1509, 0, 0.3505, 0, 1.0962, 23.16, 0, 32.72)
+
+[node name="Broadleaf005" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.9252, 0, -0.1557, 0, 0.9382, 0, 0.1557, 0, -0.9252, 3.94, 0, -42.93)
+
+[node name="Broadleaf006" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.7134, 0, -0.7342, 0, 1.0237, 0, 0.7342, 0, -0.7134, -14.78, 0, -41.28)
+
+[node name="Conifer011" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.0047, 0, 0.5564, 0, 1.1485, 0, -0.5564, 0, 1.0047, 29.19, 0, -46.02)
+
+[node name="Broadleaf007" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.4716, 0, -1.2605, 0, 1.3459, 0, 1.2605, 0, 0.4716, 43.96, 0, 17.62)
+
+[node name="Conifer012" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.7572, 0, -0.8671, 0, 1.1512, 0, 0.8671, 0, -0.7572, 13.78, 0, -28.38)
+
+[node name="Conifer013" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.9661, 0, 0.7302, 0, 1.2109, 0, -0.7302, 0, 0.9661, 10.95, 0, 19.35)
+
+[node name="Conifer014" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.2499, 0, -0.2407, 0, 1.2729, 0, 0.2407, 0, 1.2499, 20.45, 0, 21.6)
+
+[node name="Conifer015" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.0842, 0, -0.6804, 0, 1.28, 0, 0.6804, 0, -1.0842, 33.73, 0, 18.71)
+
+[node name="Conifer016" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.3784, 0, 0.9247, 0, 0.9992, 0, -0.9247, 0, 0.3784, 22.03, 0, -47.37)
+
+[node name="Broadleaf008" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.0879, 0, 0.8359, 0, 0.8406, 0, -0.8359, 0, 0.0879, -33.35, 0, 40.95)
+
+[node name="Broadleaf009" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.8782, 0, -0.2293, 0, 0.9076, 0, 0.2293, 0, 0.8782, 4.17, 0, 39.72)
+
+[node name="Conifer017" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.0638, 0, -0.2368, 0, 1.0898, 0, 0.2368, 0, 1.0638, 37.37, 0, 0.96)
+
+[node name="Conifer018" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.035, 0, -0.4293, 0, 1.1206, 0, 0.4293, 0, 1.035, 44.98, 0, -13.65)
+
+[node name="Broadleaf010" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.0676, 0, 0.5863, 0, 1.218, 0, -0.5863, 0, 1.0676, -7.82, 0, -15.63)
+
+[node name="Conifer019" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.0436, 0, -0.9884, 0, 0.9894, 0, 0.9884, 0, -0.0436, 35.47, 0, -35.68)
+
+[node name="Conifer020" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.0135, 0, 0.7903, 0, 0.7904, 0, -0.7903, 0, -0.0135, 35.96, 0, 27.37)
+
+[node name="Conifer021" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.6757, 0, 0.5004, 0, 0.8408, 0, -0.5004, 0, 0.6757, -9.31, 0, 14.65)
+
+[node name="Broadleaf011" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.4455, 0, -0.7111, 0, 0.8391, 0, 0.7111, 0, -0.4455, 51.86, 0, 8.38)
+
+[node name="Conifer022" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.1151, 0, -0.8156, 0, 0.8237, 0, 0.8156, 0, -0.1151, -0.49, 0, 34.4)
+
+[node name="Conifer023" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.7828, 0, 0.2132, 0, 0.8113, 0, -0.2132, 0, 0.7828, -38.99, 0, 8.46)
+
+[node name="Rock001" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.6105, 0, 0.5519, 0, 0.823, 0, -0.5519, 0, -0.6105, 23.85, 0, -12.49)
+
+[node name="Rock002" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.0671, 0, -0.8754, 0, 0.8779, 0, 0.8754, 0, -0.0671, 22.45, 0, -7.93)
+
+[node name="Rock003" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.1445, 0, 0.6792, 0, 0.6944, 0, -0.6792, 0, -0.1445, 17.26, 0, -4.36)
+
+[node name="Rock004" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.3612, 0, -0.8138, 0, 0.8903, 0, 0.8138, 0, -0.3612, 13.33, 0, -4.32)
+
+[node name="Rock005" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.091, 0, -0.5602, 0, 0.5675, 0, 0.5602, 0, -0.091, 7.88, 0, -10.32)
+
+[node name="Rock006" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.7971, 0, -0.0189, 0, 0.7974, 0, 0.0189, 0, 0.7971, 8.57, 0, -14.26)
+
+[node name="Rock007" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.0212, 0, 0.598, 0, 0.5983, 0, -0.598, 0, 0.0212, 11.91, 0, -19.31)
+
+[node name="Rock008" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.773, 0, 0.4476, 0, 0.8932, 0, -0.4476, 0, 0.773, 16.54, 0, -20.39)
+
+[node name="Rock009" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.545, 0, 0.6103, 0, 0.8182, 0, -0.6103, 0, -0.545, 23.14, 0, -16.44)
+
+[node name="Rock010" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(1.1444, 0, 0.4263, 0, 1.2212, 0, -0.4263, 0, 1.1444, -1.84, 0, -28.93)
+
+[node name="Rock011" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.9004, 0, -0.1383, 0, 0.911, 0, 0.1383, 0, 0.9004, 31.32, 0, 5.56)
+
+[node name="Rock012" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.115, 0, -1.1308, 0, 1.1367, 0, 1.1308, 0, 0.115, -20.06, 0, -53.1)
+
+[node name="Rock013" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-1.7248, 0, -0.2711, 0, 1.746, 0, 0.2711, 0, -1.7248, 53.21, 0, -22.23)
+
+[node name="Rock014" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.8402, 0, 0.234, 0, 0.8722, 0, -0.234, 0, 0.8402, -18.88, 0, 21.52)
+
+[node name="Rock015" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(1.2927, 0, 0.3852, 0, 1.3489, 0, -0.3852, 0, 1.2927, 9.1, 0, 26.16)
+
+[node name="Rock016" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.889, 0, -0.7689, 0, 1.1754, 0, 0.7689, 0, -0.889, 43.2, 0, -31.26)
+
+[node name="Rock017" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.0046, 0, -0.7017, 0, 0.7017, 0, 0.7017, 0, -0.0046, -29.81, 0, -42.68)
+
+[node name="Rock018" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-1.3995, 0, -0.6592, 0, 1.547, 0, 0.6592, 0, -1.3995, -25.88, 0, 3.59)
+
+[node name="Rock019" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-1.7645, 0, -0.0724, 0, 1.766, 0, 0.0724, 0, -1.7645, -25.82, 0, 45.25)
+
+[node name="Rock020" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(1.562, 0, 0.7579, 0, 1.7362, 0, -0.7579, 0, 1.562, -29.79, 0, 22.86)
+
+[node name="Rock021" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.6895, 0, -1.5384, 0, 1.6858, 0, 1.5384, 0, 0.6895, 17, 0, 17.44)
+
+[node name="Rock022" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(0.4504, 0, 1.3137, 0, 1.3887, 0, -1.3137, 0, 0.4504, 26.56, 0, -50.93)
+
+[node name="Rock023" parent="NavigationRegion3D/Props" instance=ExtResource("10_rock")]
+transform = Transform3D(-0.0547, 0, 0.7552, 0, 0.7572, 0, -0.7552, 0, -0.0547, -25.65, 0, 35.11)
+
+[node name="Conifer024" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.5599, 0, 1.1383, 0, 1.2686, 0, -1.1383, 0, 0.5599, 103.55, 0, 9.29)
+
+[node name="Broadleaf012" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.2111, 0, 1.4632, 0, 1.4783, 0, -1.4632, 0, 0.2111, 75.51, 0, -33.45)
+
+[node name="Conifer025" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.8348, 0, 0.6667, 0, 1.0684, 0, -0.6667, 0, -0.8348, 17.92, 0, 71.75)
+
+[node name="Conifer026" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.4657, 0, -0.8756, 0, 0.9918, 0, 0.8756, 0, -0.4657, -63.64, 0, -38.42)
+
+[node name="Conifer027" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.5537, 0, -1.1854, 0, 1.3083, 0, 1.1854, 0, -0.5537, 66.63, 0, -42.28)
+
+[node name="Conifer028" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.8186, 0, -0.9663, 0, 1.2665, 0, 0.9663, 0, -0.8186, 74.4, 0, -42.3)
+
+[node name="Conifer029" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.1817, 0, 0.8843, 0, 0.9028, 0, -0.8843, 0, 0.1817, 82.3, 0, 9.72)
+
+[node name="Conifer030" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.2377, 0, -0.6705, 0, 1.4076, 0, 0.6705, 0, 1.2377, 21.24, 0, -66.55)
+
+[node name="Conifer031" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.4189, 0, -1.2188, 0, 1.2888, 0, 1.2188, 0, 0.4189, -72.76, 0, -26.96)
+
+[node name="Conifer032" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.0195, 0, 1.0738, 0, 1.0739, 0, -1.0738, 0, 0.0195, 14.15, 0, -64.71)
+
+[node name="Conifer033" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.0219, 0, -1.293, 0, 1.2932, 0, 1.293, 0, 0.0219, -16.26, 0, 95.23)
+
+[node name="Conifer034" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.2204, 0, -0.5257, 0, 1.3288, 0, 0.5257, 0, 1.2204, 6.39, 0, -101.66)
+
+[node name="Conifer035" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.1892, 0, -0.2569, 0, 1.2166, 0, 0.2569, 0, 1.1892, -85.99, 0, -3)
+
+[node name="Broadleaf013" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-1.3143, 0, 0.4508, 0, 1.3895, 0, -0.4508, 0, -1.3143, -82.71, 0, -17.55)
+
+[node name="Conifer036" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.5919, 0, -1.1481, 0, 1.2917, 0, 1.1481, 0, -0.5919, 73.49, 0, -72.08)
+
+[node name="Conifer037" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.9776, 0, 0.1219, 0, 0.9851, 0, -0.1219, 0, 0.9776, 92.95, 0, -34.61)
+
+[node name="Conifer038" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.7074, 0, 0.6358, 0, 0.9512, 0, -0.6358, 0, 0.7074, -60.12, 0, 22.88)
+
+[node name="Broadleaf014" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.0052, 0, 0.0771, 0, 1.0081, 0, -0.0771, 0, 1.0052, -47.04, 0, -84.9)
+
+[node name="Conifer039" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.1418, 0, -1.5113, 0, 1.518, 0, 1.5113, 0, -0.1418, -19.48, 0, -90.13)
+
+[node name="Broadleaf015" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.0181, 0, -0.5942, 0, 1.1788, 0, 0.5942, 0, 1.0181, 70.82, 0, -14.65)
+
+[node name="Broadleaf016" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.8327, 0, -0.5769, 0, 1.013, 0, 0.5769, 0, 0.8327, -104.31, 0, 8.37)
+
+[node name="Conifer040" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.037, 0, -0.0099, 0, 1.037, 0, 0.0099, 0, -1.037, -78.33, 0, 35.95)
+
+[node name="Conifer041" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.3221, 0, 1.2469, 0, 1.2878, 0, -1.2469, 0, -0.3221, -39.51, 0, 86.03)
+
+[node name="Conifer042" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.893, 0, -0.3091, 0, 0.945, 0, 0.3091, 0, -0.893, -44.46, 0, 79.1)
+
+[node name="Broadleaf017" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.0965, 0, -0.9686, 0, 0.9733, 0, 0.9686, 0, 0.0965, 96.8, 0, -9.1)
+
+[node name="Broadleaf018" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.944, 0, -0.5436, 0, 1.0893, 0, 0.5436, 0, -0.944, -6.09, 0, 62.1)
+
+[node name="Broadleaf019" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-1.072, 0, 1.0106, 0, 1.4733, 0, -1.0106, 0, -1.072, 56.35, 0, 59.67)
+
+[node name="Broadleaf020" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.5964, 0, 1.1545, 0, 1.2994, 0, -1.1545, 0, -0.5964, -3.71, 0, 68.52)
+
+[node name="Conifer043" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.0176, 0, 1.3816, 0, 1.3817, 0, -1.3816, 0, -0.0176, -20.02, 0, -62.16)
+
+[node name="Broadleaf021" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.7693, 0, 1.1022, 0, 1.3441, 0, -1.1022, 0, 0.7693, -57.37, 0, 29.09)
+
+[node name="Broadleaf022" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.6236, 0, 1.0458, 0, 1.2176, 0, -1.0458, 0, -0.6236, 39.61, 0, -50.26)
+
+[node name="Conifer044" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.9186, 0, -0.8753, 0, 1.2688, 0, 0.8753, 0, 0.9186, 66.96, 0, -33.24)
+
+[node name="Conifer045" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.5055, 0, 0.7869, 0, 0.9353, 0, -0.7869, 0, 0.5055, 4.82, 0, 66.25)
+
+[node name="Conifer046" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.3396, 0, -1.2031, 0, 1.2501, 0, 1.2031, 0, -0.3396, -32.56, 0, 90.44)
+
+[node name="Conifer047" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.9817, 0, 0.4387, 0, 1.0753, 0, -0.4387, 0, -0.9817, 34.4, 0, 70.66)
+
+[node name="Conifer048" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.7208, 0, -0.7394, 0, 1.0326, 0, 0.7394, 0, -0.7208, 94.65, 0, 9.16)
+
+[node name="Conifer049" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.1104, 0, 1.4691, 0, 1.4732, 0, -1.4691, 0, -0.1104, -101.37, 0, 16.21)
+
+[node name="Conifer050" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.4336, 0, -1.3116, 0, 1.3814, 0, 1.3116, 0, 0.4336, 40.93, 0, -69.59)
+
+[node name="Broadleaf023" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.0225, 0, -1.3945, 0, 1.3947, 0, 1.3945, 0, 0.0225, 77.91, 0, -8.63)
+
+[node name="Conifer051" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.0275, 0, -0.9377, 0, 0.9381, 0, 0.9377, 0, 0.0275, -53.37, 0, -61.29)
+
+[node name="Broadleaf024" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.6158, 0, -0.8859, 0, 1.0789, 0, 0.8859, 0, 0.6158, 44.02, 0, 46.77)
+
+[node name="Broadleaf025" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.127, 0, 1.0041, 0, 1.5094, 0, -1.0041, 0, 1.127, 33.71, 0, 55.6)
+
+[node name="Conifer052" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.9741, 0, 0.5219, 0, 1.1051, 0, -0.5219, 0, -0.9741, -36.12, 0, -66.24)
+
+[node name="Conifer053" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.5004, 0, -0.9619, 0, 1.0843, 0, 0.9619, 0, -0.5004, -66.83, 0, 17.41)
+
+[node name="Conifer054" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.8507, 0, -0.6508, 0, 1.0711, 0, 0.6508, 0, -0.8507, 101.04, 0, -24.74)
+
+[node name="Conifer055" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.2309, 0, 0.0584, 0, 1.2323, 0, -0.0584, 0, 1.2309, -37.29, 0, 47.09)
+
+[node name="Conifer056" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.9025, 0, 0.0416, 0, 0.9035, 0, -0.0416, 0, -0.9025, -71.35, 0, -1.24)
+
+[node name="Conifer057" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.1299, 0, -1.1054, 0, 1.113, 0, 1.1054, 0, 0.1299, -50.47, 0, 36.91)
+
+[node name="Conifer058" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.5117, 0, 1.3304, 0, 1.4254, 0, -1.3304, 0, 0.5117, 9.61, 0, 88.63)
+
+[node name="Broadleaf026" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.6693, 0, 0.9629, 0, 1.1727, 0, -0.9629, 0, -0.6693, -51.82, 0, -78.94)
+
+[node name="Conifer059" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.4046, 0, 0.0799, 0, 1.4069, 0, -0.0799, 0, 1.4046, -48.09, 0, 92.73)
+
+[node name="Broadleaf027" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.22, 0, -0.914, 0, 1.5244, 0, 0.914, 0, 1.22, -38.95, 0, -49.07)
+
+[node name="Broadleaf028" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.985, 0, -0.1575, 0, 0.9975, 0, 0.1575, 0, -0.985, -66.27, 0, -68.24)
+
+[node name="Broadleaf029" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.5506, 0, 1.1874, 0, 1.3088, 0, -1.1874, 0, 0.5506, 49.78, 0, -84.24)
+
+[node name="Conifer060" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.5716, 0, 0.8938, 0, 1.061, 0, -0.8938, 0, 0.5716, 72.79, 0, -58.07)
+
+[node name="Conifer061" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.8359, 0, 0.4988, 0, 0.9734, 0, -0.4988, 0, 0.8359, 66.44, 0, 13.18)
+
+[node name="Conifer062" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.2956, 0, -0.3358, 0, 1.3384, 0, 0.3358, 0, 1.2956, 45.19, 0, -75.53)
+
+[node name="Conifer063" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.3952, 0, -1.4038, 0, 1.4584, 0, 1.4038, 0, -0.3952, -35.89, 0, -77.1)
+
+[node name="Conifer064" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.9971, 0, -0.9271, 0, 1.3615, 0, 0.9271, 0, 0.9971, -0.93, 0, -85.64)
+
+[node name="Conifer065" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.3529, 0, -0.8843, 0, 0.9521, 0, 0.8843, 0, 0.3529, 87.16, 0, 38.4)
+
+[node name="Conifer066" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.3975, 0, 0.2397, 0, 1.4179, 0, -0.2397, 0, 1.3975, -9.27, 0, 94.5)
+
+[node name="Conifer067" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.0703, 0, 0.6167, 0, 1.2353, 0, -0.6167, 0, -1.0703, 84.26, 0, -12.95)
+
+[node name="Conifer068" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.2221, 0, 0.5734, 0, 1.3499, 0, -0.5734, 0, 1.2221, -39.01, 0, -88.16)
+
+[node name="Conifer069" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.9867, 0, -1.0216, 0, 1.4203, 0, 1.0216, 0, -0.9867, 60.56, 0, 32.05)
+
+[node name="Conifer070" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.6283, 0, 0.7025, 0, 0.9425, 0, -0.7025, 0, 0.6283, -29.64, 0, 83.29)
+
+[node name="Conifer071" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.1976, 0, -0.3965, 0, 1.2616, 0, 0.3965, 0, -1.1976, -32.98, 0, -86.77)
+
+[node name="Conifer072" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.0953, 0, -1.5226, 0, 1.5256, 0, 1.5226, 0, -0.0953, -81.98, 0, 18.51)
+
+[node name="Broadleaf030" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.1584, 0, 0.8984, 0, 0.9123, 0, -0.8984, 0, 0.1584, 32.67, 0, 98.97)
+
+[node name="Broadleaf031" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.1446, 0, 0.4064, 0, 1.2146, 0, -0.4064, 0, 1.1446, -95.17, 0, 25.09)
+
+[node name="Conifer073" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.7865, 0, -0.6163, 0, 0.9992, 0, 0.6163, 0, 0.7865, 67.71, 0, -24.09)
+
+[node name="Conifer074" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.2132, 0, 0.8374, 0, 1.4742, 0, -0.8374, 0, -1.2132, -102.14, 0, -15.56)
+
+[node name="Broadleaf032" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.7744, 0, 0.7267, 0, 1.062, 0, -0.7267, 0, -0.7744, -100.77, 0, -5.54)
+
+[node name="Conifer075" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.1822, 0, -0.8839, 0, 0.9025, 0, 0.8839, 0, 0.1822, 67.97, 0, -50.89)
+
+[node name="Conifer076" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.6776, 0, -0.7334, 0, 0.9985, 0, 0.7334, 0, -0.6776, -83.23, 0, 4.35)
+
+[node name="Broadleaf033" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.5685, 0, -0.6993, 0, 0.9012, 0, 0.6993, 0, 0.5685, -42.93, 0, 64.06)
+
+[node name="Conifer077" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.4416, 0, -1.4842, 0, 1.5485, 0, 1.4842, 0, 0.4416, 0.46, 0, -99.15)
+
+[node name="Conifer078" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.0358, 0, -1.16, 0, 1.1606, 0, 1.16, 0, -0.0358, -23.36, 0, -98.73)
+
+[node name="Conifer079" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.9348, 0, 0.674, 0, 1.1525, 0, -0.674, 0, -0.9348, -82.08, 0, 65.42)
+
+[node name="Conifer080" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.5627, 0, 0.7916, 0, 0.9712, 0, -0.7916, 0, -0.5627, -67.57, 0, 32.81)
+
+[node name="Conifer081" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.3349, 0, -1.112, 0, 1.1613, 0, 1.112, 0, 0.3349, -8.48, 0, 85.57)
+
+[node name="Broadleaf034" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.5545, 0, -0.1113, 0, 1.5585, 0, 0.1113, 0, 1.5545, 34.55, 0, -84.21)
+
+[node name="Conifer082" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.6591, 0, -1.2495, 0, 1.4126, 0, 1.2495, 0, -0.6591, -90.08, 0, -28.79)
+
+[node name="Conifer083" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.6742, 0, 1.3943, 0, 1.5487, 0, -1.3943, 0, -0.6742, -46.57, 0, -59.64)
+
+[node name="Conifer084" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.5387, 0, -1.2479, 0, 1.3592, 0, 1.2479, 0, 0.5387, -7.17, 0, -103.91)
+
+[node name="Conifer085" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.3983, 0, -0.9667, 0, 1.0455, 0, 0.9667, 0, -0.3983, -54.82, 0, 42.87)
+
+[node name="Broadleaf035" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.3506, 0, -1.1633, 0, 1.215, 0, 1.1633, 0, 0.3506, 19.03, 0, 99.83)
+
+[node name="Conifer086" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.3198, 0, 1.0936, 0, 1.1394, 0, -1.0936, 0, 0.3198, 45.34, 0, 54.52)
+
+[node name="Conifer087" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.24, 0, 0.3861, 0, 1.2987, 0, -0.3861, 0, -1.24, 61.63, 0, 39.71)
+
+[node name="Conifer088" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.073, 0, -0.4506, 0, 1.1638, 0, 0.4506, 0, 1.073, -69.73, 0, 42.56)
+
+[node name="Conifer089" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.268, 0, -0.9383, 0, 1.5774, 0, 0.9383, 0, 1.268, -33.54, 0, 54.19)
+
+[node name="Conifer090" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-1.2406, 0, -0.9586, 0, 1.5678, 0, 0.9586, 0, -1.2406, 0.79, 0, 81.04)
+
+[node name="Conifer091" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.8772, 0, 0.2858, 0, 0.9226, 0, -0.2858, 0, -0.8772, 58.34, 0, -81.71)
+
+[node name="Conifer092" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.753, 0, 0.9008, 0, 1.1741, 0, -0.9008, 0, -0.753, -87.96, 0, 14.91)
+
+[node name="Broadleaf036" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(1.3284, 0, -0.8566, 0, 1.5806, 0, 0.8566, 0, 1.3284, 88.4, 0, -43.77)
+
+[node name="Conifer093" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.8046, 0, -1.3354, 0, 1.559, 0, 1.3354, 0, 0.8046, 48.89, 0, 71.33)
+
+[node name="Conifer094" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.312, 0, 0.8736, 0, 0.9277, 0, -0.8736, 0, -0.312, 7.77, 0, -83.28)
+
+[node name="Broadleaf037" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-1.1404, 0, -0.7259, 0, 1.3519, 0, 0.7259, 0, -1.1404, 14.71, 0, -71.49)
+
+[node name="Conifer095" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.2795, 0, -1.3161, 0, 1.3454, 0, 1.3161, 0, -0.2795, -22.36, 0, 63.64)
+
+[node name="Conifer096" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.4148, 0, -1.0958, 0, 1.1717, 0, 1.0958, 0, -0.4148, 78.25, 0, 37.03)
+
+[node name="Conifer097" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.5038, 0, 0.4555, 0, 1.5713, 0, -0.4555, 0, 1.5038, 76.25, 0, 5.02)
+
+[node name="Conifer098" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.4065, 0, -0.9837, 0, 1.0643, 0, 0.9837, 0, -0.4065, -62, 0, -79.49)
+
+[node name="Broadleaf038" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-1.0192, 0, 0.4526, 0, 1.1152, 0, -0.4526, 0, -1.0192, 1.91, 0, 103.58)
+
+[node name="Conifer099" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.8593, 0, -1.077, 0, 1.3778, 0, 1.077, 0, -0.8593, 76.38, 0, 16.62)
+
+[node name="Broadleaf039" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-1.0846, 0, -0.6282, 0, 1.2534, 0, 0.6282, 0, -1.0846, 31.27, 0, 92.42)
+
+[node name="Broadleaf040" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(0.7278, 0, 0.8334, 0, 1.1065, 0, -0.8334, 0, 0.7278, 8.71, 0, 71.89)
+
+[node name="Conifer100" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(1.0561, 0, 0.0224, 0, 1.0563, 0, -0.0224, 0, 1.0561, 81.47, 0, -25.38)
+
+[node name="Broadleaf041" parent="NavigationRegion3D/Props" instance=ExtResource("9_broadleaf")]
+transform = Transform3D(-0.6572, 0, -0.757, 0, 1.0025, 0, 0.757, 0, -0.6572, -80.14, 0, 46.02)
+
+[node name="Conifer101" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.4979, 0, -1.4454, 0, 1.5287, 0, 1.4454, 0, 0.4979, 60.27, 0, 20.36)
+
+[node name="Conifer102" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(-0.1417, 0, 1.0201, 0, 1.0299, 0, -1.0201, 0, -0.1417, 102.54, 0, -1.59)
+
+[node name="Conifer103" parent="NavigationRegion3D/Props" instance=ExtResource("8_conifer")]
+transform = Transform3D(0.3334, 0, -1.1128, 0, 1.1617, 0, 1.1128, 0, 0.3334, 90.53, 0, 18.39)
+
+[node name="Pond" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0.03, -12.0)
+mesh = SubResource("pond_mesh")
+
+[node name="PondBank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0.012, -12.0)
+mesh = SubResource("mud_mesh")
+
+[node name="Grass" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("grass_mat")
+script = ExtResource("2_grass")
+keep_out = Array[Vector3]([Vector3(16.0, -12.0, 9.0)])
+
+[node name="Hills" type="Node3D" parent="."]
+
+[node name="Hill01" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(-47.9798, 0, -32.0732, 0, 28.7666, 0, 32.0732, 0, -47.9798, 192.9, -3, -28.8)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill02" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(-47.2831, 0, 15.8732, 0, 14.267, 0, -15.8732, 0, -47.2831, 146.3, -3, 92.5)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill03" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(-32.8167, 0, -34.5772, 0, 25.1995, 0, 34.5772, 0, -32.8167, 115.3, -3, 157.8)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill04" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(47.7439, 0, 24.1382, 0, 23.3809, 0, -24.1382, 0, 47.7439, 34.8, -3, 153.4)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill05" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(22.4621, 0, -65.3942, 0, 31.4038, 0, 65.3942, 0, 22.4621, -18.6, -3, 173.5)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill06" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(70.1291, 0, -24.4419, 0, 22.6893, 0, 24.4419, 0, 70.1291, -104.9, -3, 166.9)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill07" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(32.5653, 0, 64.3564, 0, 25.1662, 0, -64.3564, 0, 32.5653, -160.7, -3, 53.4)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill08" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(29.4003, 0, 42.4807, 0, 21.2807, 0, -42.4807, 0, 29.4003, -188.3, -3, 19.3)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill09" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(-51.2187, 0, 5.7825, 0, 21.1954, 0, -5.7825, 0, -51.2187, -135.9, -3, -82.9)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill10" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(41.8723, 0, 31.523, 0, 27.0479, 0, -31.523, 0, 41.8723, -101.6, -3, -118.6)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill11" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(35.6408, 0, 57.5869, 0, 14.6863, 0, -57.5869, 0, 35.6408, -63.1, -3, -166.6)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill12" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(-21.2737, 0, -57.705, 0, 25.2868, 0, 57.705, 0, -21.2737, 19.7, -3, -178.9)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill13" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(-54.5733, 0, -18.9573, 0, 25.8592, 0, 18.9573, 0, -54.5733, 108.3, -3, -142.7)
+mesh = SubResource("hill_mesh")
+
+[node name="Hill14" type="MeshInstance3D" parent="Hills"]
+transform = Transform3D(5.8824, 0, -63.294, 0, 22.811, 0, 63.294, 0, 5.8824, 135, -3, -68.1)
+mesh = SubResource("hill_mesh")
+
+[node name="Dinosaur" parent="." instance=ExtResource("7_dino")]
+
+[node name="WanderBrain" parent="Dinosaur" index="3" node_paths=PackedStringArray("navigation_region")]
+navigation_region = NodePath("../../NavigationRegion3D")
+
+[node name="PlayerBrain" parent="Dinosaur" index="4" node_paths=PackedStringArray("view")]
+view = NodePath("../../CameraRig")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3_camera")
+target = NodePath("../Dinosaur")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+collision_mask = 3
+shape = SubResource("camera_probe")
+margin = 0.3
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+fov = 60.0
+far = 800.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("12_hud")
+
+[node name="Mode" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 600.0
+offset_bottom = 38.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.6)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "Mode: YOU are driving"
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 40.0
+offset_right = 1000.0
+offset_bottom = 66.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.6)
+theme_override_constants/outline_size = 4
+text = "WASD / arrows: walk   ·   Shift: hurry   ·   Tab: autopilot on/off   ·   Drag mouse: orbit camera   ·   Scroll: zoom"
+
+[connection signal="autopilot_changed" from="Dinosaur/PlayerBrain" to="HUD" method="_on_autopilot_changed"]

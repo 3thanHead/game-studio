@@ -1,0 +1,27 @@
+# Godot
+.godot/
+**/android/
+*.translation
+export_presets.cfg
+build/
+
+# Pipeline scratch (never referenced by scenes)
+**/assets/_incoming/
+**/rigs/_review/
+
+# Python / Node
+__pycache__/
+*.pyc
+node_modules/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Claude Code per-machine settings
+.claude/settings.local.json
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store

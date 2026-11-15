@@ -1,0 +1,119 @@
+[
+  {
+    "path": "assets/concept/dinosaur/dinosaur_concept.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "prompt": "Side view character design sheet: a friendly cartoon long-necked sauropod dinosaur with a round chunky body, a long curved neck raised up, a small rounded head with one big friendly eye and a little smile, four thick pillar-like legs with stubby round feet, and a long tapering tail held out straight behind. Green skin with a pale yellow belly and a few darker green spots on the back. Seen exactly from the side in full profile, only one eye visible, standing on all four legs in a neutral relaxed pose, all four legs straight and clearly separated with gaps between them, the near legs and the far legs both visible, the whole body visible with empty margin around it. classic 2D cartoon animation style, bold thick clean black outlines of even weight, chunky rounded simple shapes, flat bright colors with one soft cel-shading tone, hand-drawn character art for a 2D game. Plain flat white background, no ground, no shadow, no text.",
+    "seed": 5200,
+    "batch_index": 2,
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": "from _incoming/dinosaur_concept_20261114_201805_03.png; source for all part cut-outs"
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/head.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; full 1024x1024 canvas, concept coordinates)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": ""
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/neck.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; above the head cut the neck is repainted as a straight continuation, no chin crease)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": ""
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/torso.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; full 1024x1024 canvas, concept coordinates)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": "body behind near legs repainted, belly outline closed"
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/tail.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; full 1024x1024 canvas, concept coordinates)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": ""
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/arm_r.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; full 1024x1024 canvas, concept coordinates)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": "near front leg"
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/leg_r.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; full 1024x1024 canvas, concept coordinates)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": "near hind leg"
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/arm_l.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; full 1024x1024 canvas, concept coordinates)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": "far front leg: arm_r darkened x0.68, shifted -46px"
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/leg_l.png",
+    "source": "comfyui",
+    "workflow": "concept_flux.json",
+    "input": "assets/concept/dinosaur/dinosaur_concept.png",
+    "cleanup": "tools/cut_parts.py (cut from the concept; full 1024x1024 canvas, concept coordinates)",
+    "created": "2026-11-14",
+    "status": "approved",
+    "notes": "far hind leg: leg_r darkened x0.68, shifted -52px"
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/head_front.png",
+    "source": "comfyui",
+    "workflow": "flux_kontext_edit.json",
+    "input": "assets/characters/dinosaur/parts/head.png (on magenta, 2.4x)",
+    "prompt": "Turn this cartoon dinosaur head so it faces the viewer directly: a front view of the same head, looking straight at the viewer, symmetrical, both big round eyes visible side by side with the same style of eye, the same little smile seen from the front, two small nostril dots, the same green color with the pale yellow under the chin, the head shape rounded and a bit wider than tall. Keep exactly the same art style: classic 2D cartoon animation style, bold thick clean black outlines of even weight, flat bright colors with one soft cel-shading tone. Only the head, cut off cleanly at the bottom where the neck would start, centered. Flat solid pure magenta (#FF00FF) background, no shadow.",
+    "seed": 7600,
+    "batch_index": 2,
+    "cleanup": "tools/clean_head_views.py (magenta unmix key, enclosed magenta -> white eye whites, placed on the head|neck joint)",
+    "created": "2026-11-14",
+    "status": "pending_review",
+    "notes": "from _incoming/dinosaur_head_front_20261114_215425_03.png; alternate attachment of the head slot, shown by the turn animation"
+  },
+  {
+    "path": "assets/characters/dinosaur/parts/head_threequarter.png",
+    "source": "comfyui",
+    "workflow": "flux_kontext_edit.json",
+    "input": "assets/characters/dinosaur/parts/head.png (on magenta, 2.4x)",
+    "prompt": "Turn this cartoon dinosaur head so it faces the viewer directly: a front view of the same head, looking straight at the viewer, symmetrical, both big round eyes visible side by side with the same style of eye, the same little smile seen from the front, two small nostril dots, the same green color with the pale yellow under the chin, the head shape rounded and a bit wider than tall. Keep exactly the same art style: classic 2D cartoon animation style, bold thick clean black outlines of even weight, flat bright colors with one soft cel-shading tone. Only the head, cut off cleanly at the bottom where the neck would start, centered. Flat solid pure magenta (#FF00FF) background, no shadow.",
+    "seed": 7600,
+    "batch_index": 3,
+    "cleanup": "tools/clean_head_views.py (magenta unmix key, enclosed magenta -> white eye whites, placed on the head|neck joint)",
+    "created": "2026-11-14",
+    "status": "pending_review",
+    "notes": "from _incoming/dinosaur_head_front_20261114_215425_04.png; alternate attachment of the head slot, shown by the turn animation"
+  }
+]

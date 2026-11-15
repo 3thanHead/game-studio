@@ -1,0 +1,13 @@
+{
+  "source": "comfyui",
+  "workflow": "concept_flux.json",
+  "input": null,
+  "prompt": "Side view character design sheet: a friendly cartoon long-necked sauropod dinosaur with a round chunky body, a long curved neck raised up, a small rounded head with one big friendly eye and a little smile, four thick pillar-like legs with stubby round feet, and a long tapering tail held out straight behind. Green skin with a pale yellow belly and a few darker green spots on the back. Seen exactly from the side in full profile, only one eye visible, standing on all four legs in a neutral relaxed pose, all four legs straight and clearly separated with gaps between them, the near legs and the far legs both visible, the whole body visible with empty margin around it. classic 2D cartoon animation style, bold thick clean black outlines of even weight, chunky rounded simple shapes, flat bright colors with one soft cel-shading tone, hand-drawn character art for a 2D game. Plain flat white background, no ground, no shadow, no text.",
+  "negative": null,
+  "seed": 5200,
+  "batch_index": 2,
+  "width": 1024,
+  "height": 1024,
+  "created": "2026-11-14T20:18:05",
+  "status": "approved"
+}

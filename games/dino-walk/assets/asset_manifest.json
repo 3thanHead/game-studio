@@ -1,0 +1,14 @@
+[
+  {
+    "path": "assets/models/dinosaur/dinosaur.glb",
+    "source": "hand-made",
+    "tool": "Blender 5.3 (built via Blender MCP: skin modifier body, procedural skin baked to 2048px color + normal maps)",
+    "source_file": "assets/source/dinosaur.blend",
+    "rig": "Dinosaur_Rig: root, body, neck1-2, head, tail1-4, thigh/shin/foot.L/R, upperarm/forearm/hand.L/R",
+    "animations": ["Dino_Walk (32 frames @ 24 fps, in-place loop, lateral-sequence gait)"],
+    "export": "glTF binary, rig scaled 0.6 (≈7.6 m long), rotated so the head faces Godot -Z, animation slid to t=0",
+    "created": "2026-11-14",
+    "status": "pending_review",
+    "notes": "Baked textures also kept in assets/source/textures for re-export."
+  }
+]

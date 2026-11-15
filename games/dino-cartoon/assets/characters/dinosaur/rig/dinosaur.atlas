@@ -1,0 +1,83 @@
+leg_l.png
+	size: 180,292
+	filter: MipMapLinearLinear,Linear
+leg l
+	bounds: 0,0,180,292
+
+foot_l.png
+	size: 130,70
+	filter: MipMapLinearLinear,Linear
+foot l
+	bounds: 0,0,130,70
+
+arm_l.png
+	size: 147,317
+	filter: MipMapLinearLinear,Linear
+arm l
+	bounds: 0,0,147,317
+
+hand_l.png
+	size: 132,71
+	filter: MipMapLinearLinear,Linear
+hand l
+	bounds: 0,0,132,71
+
+tail.png
+	size: 278,311
+	filter: MipMapLinearLinear,Linear
+tail
+	bounds: 0,0,278,311
+
+neck.png
+	size: 247,435
+	filter: MipMapLinearLinear,Linear
+neck
+	bounds: 0,0,247,435
+
+torso.png
+	size: 471,334
+	filter: MipMapLinearLinear,Linear
+torso
+	bounds: 0,0,471,334
+
+head.png
+	size: 284,253
+	filter: MipMapLinearLinear,Linear
+head
+	bounds: 0,0,284,253
+
+head_threequarter.png
+	size: 235,236
+	filter: MipMapLinearLinear,Linear
+head_threequarter
+	bounds: 0,0,235,236
+
+head_front.png
+	size: 205,212
+	filter: MipMapLinearLinear,Linear
+head_front
+	bounds: 0,0,205,212
+
+leg_r.png
+	size: 180,292
+	filter: MipMapLinearLinear,Linear
+leg r
+	bounds: 0,0,180,292
+
+foot_r.png
+	size: 130,70
+	filter: MipMapLinearLinear,Linear
+foot r
+	bounds: 0,0,130,70
+
+arm_r.png
+	size: 147,317
+	filter: MipMapLinearLinear,Linear
+arm r
+	bounds: 0,0,147,317
+
+hand_r.png
+	size: 132,71
+	filter: MipMapLinearLinear,Linear
+hand r
+	bounds: 0,0,132,71
