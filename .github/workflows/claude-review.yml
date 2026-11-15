@@ -43,9 +43,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
+          # A PR that changes this workflow is skipped by the action (it must match main), so
+          # don't wait for CI on it.
+          if gh pr diff "$PR" -R "$GITHUB_REPOSITORY" --name-only | grep -qx '.github/workflows/claude-review.yml'; then
+            echo "::notice::PR changes claude-review.yml; the review will skip, so not waiting for CI."; exit 0
+          fi
+          # No ci.yml on the PR's commit means no CI run will ever appear.
+          if ! gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/ci.yml?ref=$SHA" --silent 2>/dev/null; then
+            echo "::notice::No ci.yml at $SHA; reviewing without CI results."; exit 0
+          fi
+          # The CI run is created within seconds of the push; give it up to 2 minutes to appear.
           id=""
-          for i in $(seq 1 20); do
+          for i in $(seq 1 8); do
             id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$SHA" \
                  --event pull_request --json databaseId --jq '.[0].databaseId // empty')
             [ -n "$id" ] && break
