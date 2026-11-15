@@ -40,27 +40,30 @@ skill → project `CLAUDE.md`; the more specific one wins.
 - **labs** / **studio**: short statements of intent only. Labs: free experiments with the
   medium, one question each, any subject or tone (family mode optional). Studio: games meant to
   ship, traceable, approved and structured.
-- **2d** / **3d**: all the technical standards and pipelines, distilled from the labs: project
-  and renderer settings, scene structure, movement with animation synced to ground speed,
-  cameras, quick code-drawn/primitive art, and how characters are made.
-  - `2d`: ComfyUI image generation (`tools/`, `workflows/`, `styles.json`,
+- **2D** / **3D**: the technical standards and pipelines for each dimension, distilled from
+  the labs: project and renderer settings, scene structure, movement with animation synced to
+  ground speed, cameras, quick code-drawn/primitive art.
+  - `2D`: ComfyUI image generation (`tools/`, `workflows/`, `styles.json`,
     `image-generation.md`) and animated characters as cut-out rigs built with the **Rigby2D MCP
-    server** (concept → parts → AutoRig → generated gait → `RigbySkeleton2D`).
-  - `3d`: models and animated characters built, rigged and animated with the **Blender MCP
-    server** → glTF; lighting/environment, body + brain controllers, navigation, MultiMesh
-    scenery and shaders.
+    server** (`rigging.md`: concept → parts → AutoRig → generated gait → `RigbySkeleton2D`).
+  - `3D`: models and animated characters built, rigged and animated with the **Blender MCP
+    server** → glTF (`rigging.md`); lighting/environment, body +
+    brain controllers, navigation, MultiMesh scenery and shaders.
+  - A craft that exists in both dimensions (like rigging) gets a same-named file in each skill
+    (`2D/rigging.md`, `3D/rigging.md`), linked from its `SKILL.md`, with the shared principles
+    kept in step.
 
-The skills combine on two axes: **labs or studio** (how rigorous) × **2d or 3d** (how it's
-built). A new 2D experiment loads `labs` + `2d`; a 3D game meant to ship loads `studio` + `3d`.
+The skills combine on two axes: **labs or studio** (how rigorous) × **2D or 3D** (how it's
+built). A new 2D experiment loads `labs` + `2D`; a 3D game meant to ship loads `studio` + `3D`.
 
 | Project | Question it explores | Skill(s) | Pipeline |
 |---|---|---|---|
-| `labs/pips-platformer` | 2D platformer in beats (family mode) | `labs` + `2d` | art drawn in code (`_draw()`), level built in `main.gd` |
-| `labs/pips-3d-adventure` | 3D platformer in beats (family mode) | `labs` + `3d` | primitive meshes + `StandardMaterial3D` |
-| `labs/plunger-chicken` | plunger-grapple mechanic, 2D (family mode) | `labs` + `2d` | art drawn in code |
-| `labs/plunger-chicken-3d` | the same mechanic in 3D (family mode) | `labs` + `3d` | primitive meshes |
-| `labs/dino-walk` | 3D creature locomotion; the walk quality bar | `labs` + `3d` | Blender via Blender MCP → `.glb` |
-| `labs/dino-cartoon` | can a 2D rig walk as well as the 3D one? | `labs` + `2d` + its `CLAUDE.md` | concept → hand-cut parts → Rigby2D rig (`tools/build_rig.mjs`) |
+| `labs/pips-platformer` | 2D platformer in beats (family mode) | `labs` + `2D` | art drawn in code (`_draw()`), level built in `main.gd` |
+| `labs/pips-3d-adventure` | 3D platformer in beats (family mode) | `labs` + `3D` | primitive meshes + `StandardMaterial3D` |
+| `labs/plunger-chicken` | plunger-grapple mechanic, 2D (family mode) | `labs` + `2D` | art drawn in code |
+| `labs/plunger-chicken-3d` | the same mechanic in 3D (family mode) | `labs` + `3D` | primitive meshes |
+| `labs/dino-walk` | 3D creature locomotion; the walk quality bar | `labs` + `3D` | Blender via Blender MCP → `.glb` |
+| `labs/dino-cartoon` | can a 2D rig walk as well as the 3D one? | `labs` + `2D` + its `CLAUDE.md` | concept → hand-cut parts → Rigby2D rig (`tools/build_rig.mjs`) |
 
 ## Rules for every project
 
@@ -93,7 +96,7 @@ built). A new 2D experiment loads `labs` + `2d`; a 3D game meant to ship loads `
 - Godot 4.7.2 (mono): path in `.vscode/settings.json`.
 - ComfyUI: `C:\Users\ethan\ComfyUI`, server http://127.0.0.1:8188. Check with
   `curl -s -m 3 http://127.0.0.1:8188/system_stats`; start in the background with
-  `.claude/skills/2d/tools/start_comfyui.ps1` (full process: `.claude/skills/2d/image-generation.md`). Models: SDXL + pixel-art LoRA, FLUX, FLUX Kontext.
+  `.claude/skills/2D/tools/start_comfyui.ps1` (full process: `.claude/skills/2D/image-generation.md`). Models: SDXL + pixel-art LoRA, FLUX, FLUX Kontext.
 - Python tools run with `py`; dino-cartoon's Node tools run with `node`.
 - Rigby2D: `C:\Users\ethan\tools\rigby2d` (hard-coded in `labs/dino-cartoon/tools/*.mjs`).
   Its MCP server (`rigby2d`) has this repo as root, so `.rigby` paths are relative to it

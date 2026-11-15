@@ -1,6 +1,6 @@
 ---
 name: studio
-description: The intent behind studio projects - games in the repo's studio/ folder that are meant to ship, where work is predictable, traceable and approved. Use when starting or working on a studio game, or when promoting a lab into one. Technical standards and pipelines live in the 2d and 3d skills.
+description: The intent behind studio projects - games in the repo's studio/ folder that are meant to ship, where work is predictable, traceable and approved. Use when starting or working on a studio game, or when promoting a lab into one. Technical standards and pipelines live in the 2D and 3D skills.
 ---
 
 # Studio
@@ -20,4 +20,4 @@ What that means here:
 Start one with `py tools/new_project.py <name> --title "<Name>" --kind studio-2d` (or `studio-3d`),
 or promote a lab with `git mv labs/<name> studio/<name>` and bring it up to these rules.
 
-How to build it is in `2d` or `3d`.
+How to build it is in `2D` or `3D`.

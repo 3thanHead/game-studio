@@ -1,6 +1,6 @@
 ---
-name: 3d
-description: Development standards for 3D Godot 4.7 projects in this repo (labs or studio) - project and renderer settings, lighting and environment, models and animated characters made, rigged and animated in Blender through the Blender MCP server and exported to glTF, character controllers with animation synced to ground speed, AI "brains" and navigation, cameras, and performant scenery (MultiMesh grass, shaders). Use whenever building or changing anything 3D: a 3D game or lab, a 3D model or character, a rig or skeleton in 3D, a 3D animation, a 3D level or environment, or 3D shaders.
+name: 3D
+description: Development standards for 3D Godot 4.7 projects in this repo (labs or studio) - project and renderer settings, lighting and environment, models made in Blender through the Blender MCP server and exported to glTF, character controllers with animation synced to ground speed, AI "brains" and navigation, cameras, and performant scenery (MultiMesh grass, shaders). Animated characters are rigged and animated in Blender too, with walks generated from a gait phase (rigging.md). Use whenever building or changing anything 3D: a 3D game or lab, a 3D model or character, a rig or skeleton in 3D, a 3D animation, a 3D level or environment, or 3D shaders.
 ---
 
 # 3D development standards
@@ -36,23 +36,19 @@ For labs, primitive meshes (`BoxMesh`, `CapsuleMesh`, `SphereMesh`...) with
 top** of every script as named constants with a short comment, and keep scripts under ~150 lines.
 Move to real models (below) when the look or the animation is part of the question.
 
-## Models and animated characters (Blender MCP)
+## Models (Blender MCP)
 
 Every 3D model and character is made in Blender through the Blender MCP server (`execute_blender_code`
-runs bpy in the user's live Blender, `look` shows the result), rigged and animated there, and
-exported to glTF. Godot only plays it back.
+runs bpy in the user's live Blender, `look` shows the result) and exported to glTF. Godot only
+plays it back. Rigs and animations for characters: [rigging.md](rigging.md).
 
 1. Start with `get_addon_status` and `get_scene_info`, and use `look` to see the work often.
    Prefer existing libraries (`search_assets` → `import_asset`) for props; build characters
    with `execute_blender_code`, or `generate_3d` for a one-off object (costs credits; one
    object, never a whole scene).
-2. **Characters:** a clean low/mid-poly body (dino-walk used a skin-modifier body), an armature
-   with clear bone names (`root`, `body`, `neck1..n`, `head`, `tail1..n`, `thigh/shin/foot.L/R`,
-   `upperarm/forearm/hand.L/R`), procedural materials **baked** to image textures (2048 px
-   colour + normal) because procedural Blender shaders don't export.
-3. **Animations:** in-place loops (root doesn't travel), keyed from frame 0 (slide the action
-   to t = 0), named `<Character>_<Action>` (e.g. `Dino_Walk`), 24 fps. Note the ground speed the
-   cycle was made for (m/s at playback speed 1).
+2. **Materials:** procedural materials **baked** to image textures (2048 px colour + normal),
+   because procedural Blender shaders don't export.
+3. **Characters:** body, armature and animation cycles as [rigging.md](rigging.md) describes.
 4. **Export:** glTF binary (`.glb`) to `assets/models/<name>/`, scaled to real-world size and
    rotated so the character faces −Z. Keep the `.blend` and baked textures in `assets/source/`
    (it has a `.gdignore`, so Godot doesn't import it) for re-export.
@@ -108,8 +104,8 @@ exported to glTF. Godot only plays it back.
 
 - Record frames: `godot --path <project> --write-movie <dir>/f.png --fixed-fps 30
   --quit-after 300`, then Read a spread of them.
-- Check walks from the side for planted feet and from behind for weight shift; compare with
-  `labs/dino-walk` as the quality bar.
+- Character walks are reviewed as [rigging.md](rigging.md) describes, with `labs/dino-walk` as the
+  quality bar.
 
 ## Done checklist
 
