@@ -5,7 +5,7 @@ animation (weight, planted feet, arcs, overlap/follow-through). The quality bar 
 walk in `../dino-walk`.
 
 ## Decisions (2026-11-14)
-- Art: ComfyUI concept → FLUX Kontext part cut-outs (same flow as the `rigged-characters` skill), style
+- Art: ComfyUI concept → FLUX Kontext part cut-outs (the `2d` skill's character flow), style
   in `ART_STYLE.md`: **thick bold black outlines, flat cartoon colours**. No Blender renders for 2D.
 - Rig + animation: **Rigby2D** (v0.5.1, Apache-2.0/MIT). MCP server registered as `rigby2d`
   (`node C:\Users\ethan\tools\rigby2d\src\mcp\server.js --root <repo root>`).
@@ -16,7 +16,7 @@ walk in `../dino-walk`.
 ## Pipeline
 1. Concept: candidates in `assets/_incoming/dinosaur_concept_*.png`. Approved one →
    `assets/concept/dinosaur/dinosaur_concept.png` (needs the user's OK).
-2. Parts (Kontext, magenta key; `rigkit.soft_matte` from the rigged-characters skill for matting):
+2. Parts (Kontext, magenta key):
    `head`, `neck`, `torso` (body only), `tail`, `front_leg`, `hind_leg` (one of each leg; reuse for near and far, far tinted darker).
    Approved parts → `assets/characters/dinosaur/parts/`.
    **Done 2026-11-14 — parts are CUT FROM THE CONCEPT, not generated.** Kontext failed on this
@@ -77,5 +77,5 @@ to 100 % neck at 200 units) so the neck bends out of the body instead of hinging
 Known nits: faint tone seams in the repainted belly yellow; far legs (darkened copies) read as dark
 wedges when their foot tilts behind a near leg.
 
-House rules from `studio-assets` apply: `_incoming/` is never referenced by scenes, manifest entries
+Asset rules from the root `CLAUDE.md` apply: `_incoming/` is never referenced by scenes, manifest entries
 for approved assets, explicit user approval before promoting art.

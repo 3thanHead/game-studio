@@ -6,9 +6,13 @@ or just describe the task and Claude will load the matching skill.
 
 | Skill | Use it for |
 |-------|------------|
-| [family-demo](family-demo/SKILL.md) | Short 2D/3D demo games built with my son: a quick sequence of beats, each showing off one gameplay or physics idea |
-| [studio-assets](studio-assets/SKILL.md) | Professional game work: project layout, the asset pipeline, and generating sprites from prompts with local ComfyUI (Ollama as fallback) |
-| [rigged-characters](rigged-characters/SKILL.md) | Animated characters in any art style (painterly, anime, watercolor, vector...): ComfyUI concept + body parts, built into a Godot Skeleton2D rig with shared animations |
+| [labs](labs/SKILL.md) | Intent only: free experiments with the medium in `labs/` (optional family mode) |
+| [studio](studio/SKILL.md) | Intent only: games meant to ship in `studio/`, traceable and approved |
+| [2d](2d/SKILL.md) | 2D standards: settings and filtering, movement synced to animation, ComfyUI art (`tools/`, `workflows/`, `image-generation.md`), animated characters with the Rigby2D MCP server, reviewing motion |
+| [3d](3d/SKILL.md) | 3D standards: models and animated characters with the Blender MCP server → glTF, lighting, body + brain controllers, navigation, cameras, MultiMesh scenery and shaders |
+
+Every project uses one skill from each axis: `labs` or `studio` (intent) plus `2d` or `3d`
+(how it's built). Keep the intent skills short; put standards and pipelines in `2d`/`3d`.
 
 ## Adding a new skill
 
@@ -27,7 +31,8 @@ or just describe the task and Claude will load the matching skill.
 ## Shared house rules (all skills)
 
 - Godot **4.7**, typed GDScript (`var speed := 200.0`, `func _ready() -> void:`).
-- One Godot project per folder: every project, game or experiment, in `games/<name>/` (see the root README).
+- One Godot project per folder: experiments in `labs/<name>/`, games meant to ship in
+  `studio/<name>/` (see the root README).
 - `class_name` + a `##` doc comment at the top of each script, saying what the script is for.
 - Create new projects with `py tools/new_project.py` (adds the `.vscode/launch.json` entry).
 - No per-project `.gitignore`/`.gitattributes`/`.editorconfig`; the root ones cover everything.

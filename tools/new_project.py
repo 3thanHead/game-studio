@@ -1,11 +1,11 @@
 """Scaffold a new Godot 4.7 project in the monorepo and register it.
 
-Creates games/<name>/ with a project.godot, a main scene and script, and the folder layout of
-the matching skill, then adds a "Run <Title>" entry to .vscode/launch.json. Games and
-experiments live side by side; the Status column in README.md says which is which. Prints what
-is still manual (README + CLAUDE.md tables).
+lab-* kinds create labs/<name>/ (experiments, flat layout, art in code; see the labs skill).
+studio-* kinds create studio/<name>/ (games meant to ship, studio layout with assets/,
+a manifest and ART_STYLE.md). Each gets a project.godot, a main scene and script, and a
+"Run <Title>" entry in .vscode/launch.json. Prints what is still manual (README + CLAUDE.md tables).
 
-  py tools/new_project.py <kebab-name> --title "Display Name" --kind family-2d|family-3d|studio-2d|studio-3d
+  py tools/new_project.py <kebab-name> --title "Display Name" --kind lab-2d|lab-3d|studio-2d|studio-3d
 """
 from __future__ import annotations
 
@@ -18,9 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 KINDS = {
-    # kind: (is_3d, renderer feature, rendering_method or None, family layout)
-    "family-2d": (False, "GL Compatibility", "gl_compatibility", True),
-    "family-3d": (True, "GL Compatibility", "gl_compatibility", True),
+    # kind: (is_3d, renderer feature, rendering_method or None, is_lab layout)
+    "lab-2d": (False, "GL Compatibility", "gl_compatibility", True),
+    "lab-3d": (True, "GL Compatibility", "gl_compatibility", True),
     "studio-2d": (False, "GL Compatibility", "gl_compatibility", False),
     "studio-3d": (True, "Forward Plus", None, False),
 }
@@ -67,10 +67,10 @@ def project_godot(title: str, kind: str, main_scene: str, icon: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main_script(class_name: str, is_3d: bool, family: bool) -> str:
+def main_script(class_name: str, is_3d: bool, is_lab: bool) -> str:
     base = "Node3D" if is_3d else "Node2D"
-    doc = ("## Builds the level in code, one beat at a time (see the family-demo skill)."
-           if family else "## Root of the main scene.")
+    doc = ("## Builds the level in code, one beat at a time (see the labs skill)."
+           if is_lab else "## Root of the main scene.")
     return f"class_name {class_name}\nextends {base}\n{doc}\n\n\nfunc _ready() -> void:\n\tpass\n"
 
 
@@ -113,20 +113,20 @@ def main() -> int:
 
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", args.name):
         ap.error("name must be kebab-case")
-    rel = f"games/{args.name}"
+    is_3d, _, _, is_lab = KINDS[args.kind]
+    rel = f"{'labs' if is_lab else 'studio'}/{args.name}"
     proj = ROOT / rel
     if proj.exists():
         ap.error(f"{rel} already exists")
 
-    is_3d, _, _, family = KINDS[args.kind]
     class_name = "".join(p.capitalize() for p in args.name.split("-")) + "Main"
 
-    if family:
-        # family-demo layout: flat scripts/, main.gd builds the level, art in code.
+    if is_lab:
+        # labs layout: flat scripts/, main.gd builds the level, art in code.
         script_rel, scene_rel = "scripts/main.gd", "scenes/main.tscn"
         write(proj / "icon.svg", ICON_SVG)
     else:
-        # studio-assets layout: feature folders, assets with a manifest, ART_STYLE.md.
+        # studio layout: feature folders, assets with a manifest, ART_STYLE.md.
         script_rel, scene_rel = "scripts/world/main.gd", "scenes/main.tscn"
         for d in ("sprites", "textures", "ui", "concept"):
             (proj / "assets" / d).mkdir(parents=True, exist_ok=True)
@@ -135,8 +135,8 @@ def main() -> int:
         write(proj / "ART_STYLE.md",
               f"# {args.title} — art style\n\nStyle suffix (append to every ComfyUI prompt):\n`TODO`\n")
 
-    write(proj / "project.godot", project_godot(args.title, args.kind, f"res://{scene_rel}", family))
-    write(proj / script_rel, main_script(class_name, is_3d, family))
+    write(proj / "project.godot", project_godot(args.title, args.kind, f"res://{scene_rel}", is_lab))
+    write(proj / script_rel, main_script(class_name, is_3d, is_lab))
     write(proj / scene_rel, main_scene(f"res://{script_rel}", is_3d))
     add_launch_entry(args.title, rel)
 
