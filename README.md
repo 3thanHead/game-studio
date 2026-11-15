@@ -27,8 +27,10 @@ labs/                   experiments and demos, one Godot project per folder
   plunger-chicken/        plunger-grapple mechanic in 2D
   plunger-chicken-3d/     the same mechanic in 3D
 studio/                 games meant to ship (empty for now)
-tools/                  repo-level scripts
+tools/                  repo-level scripts (ci/godot_check.py: headless smoke test)
   new_project.py          scaffolds a lab or studio project and registers its launch config
+tests/                  unittest checks of repo conventions and the scaffold
+.github/workflows/      CI (tests + Godot smoke test) and the Claude PR review
 docs/                   repo-wide docs
   skills.md               how skills work and which project uses which
   pipelines.md            art/animation pipelines and toolchain
@@ -107,6 +109,27 @@ Lab kinds create `labs/<name>/` with the flat labs layout; studio kinds create
 entry in `.vscode/launch.json`. Then, by hand: add the project to the layout and the projects
 table above, to the table in `CLAUDE.md`, and give it its own `CLAUDE.md` if it has a
 non-trivial pipeline.
+
+## Tests and CI
+
+GitHub Actions runs on every push to `main`/`develop` and on every pull request:
+
+| Workflow | Job | What it checks |
+|---|---|---|
+| `ci.yml` | Repo tests (Ubuntu) | Python tools compile; `tests/` (unittest): every project is kebab-case with a 4.7 `project.godot`, an existing main scene and a launch entry; no per-project git/editor config; every script starts with a `##` doc comment; manifests and skill JSON parse; skill frontmatter and links are valid; `tools/new_project.py` scaffolds every kind correctly |
+| `ci.yml` | Godot smoke test (Windows) | Downloads Godot 4.7.2, then imports and runs every project in `labs/` and `studio/` headless and fails on any engine or script error (Windows because the Rigby2D GDExtension only ships a Windows build) |
+| `claude-review.yml` | Claude review | Claude Code reviews each non-draft PR for real bugs and posts inline comments, using your Claude subscription |
+
+Run the same checks locally:
+
+```
+py -m unittest discover -s tests -v
+py tools/ci/godot_check.py --godot "<path to Godot console exe>"   # optional: list project folders
+```
+
+Claude review setup (once): install the Claude GitHub App on the repo
+(https://github.com/apps/claude), run `claude setup-token` (Pro/Max), and store the token with
+`gh secret set CLAUDE_CODE_OAUTH_TOKEN`. Until the secret exists, the review job skips itself.
 
 ## Branches
 
