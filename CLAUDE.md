@@ -86,7 +86,7 @@ built). A new 2D experiment loads `labs` + `2d`; a 3D game meant to ship loads `
   warnings, manifest up to date (if it has one), and the CI checks pass locally:
   `py -m unittest discover -s tests` and `py tools/ci/godot_check.py --godot <console exe> <project>`.
   CI (`.github/workflows/ci.yml`) runs both on every push and PR; `claude-review.yml` has
-  Claude review each PR for bugs. When you add a repo convention, add a test for it in `tests/`.
+  Claude review each PR for intent, bugs and risks (Blocker/High/Medium/Low). When you add a repo convention, add a test for it in `tests/`.
 
 ## External tools on this machine
 
