@@ -1,6 +1,6 @@
 ---
 name: labs
-description: The intent behind labs - free-form experiments in the repo's labs/ folder for playing with the medium (a mechanic, a feel, a shader, a pipeline, a quick demo). Use for any "let's try / prototype / experiment with / make a quick demo of" request and when working on any project in labs/. Technical standards live in the 2d and 3d skills.
+description: The intent behind labs - free-form experiments in the repo's labs/ folder for playing with the medium (a mechanic, a feel, a shader, a pipeline, a quick demo). Use for any "let's try / prototype / experiment with / make a quick demo of" request and when working on any project in labs/. Technical standards live in the 2D and 3D skills.
 ---
 
 # Labs
@@ -22,4 +22,4 @@ The spirit of it:
 Start one with `py tools/new_project.py <name> --title "<Name>" --kind lab-2d` (or `lab-3d`).
 A lab that grows into a real game moves to `studio/`.
 
-How to build it is in `2d` or `3d`.
+How to build it is in `2D` or `3D`.

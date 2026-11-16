@@ -5,7 +5,7 @@ animation (weight, planted feet, arcs, overlap/follow-through). The quality bar 
 walk in `../dino-walk`.
 
 ## Decisions (2026-11-14)
-- Art: ComfyUI concept → FLUX Kontext part cut-outs (the `2d` skill's character flow), style
+- Art: ComfyUI concept → FLUX Kontext part cut-outs (the `2D` skill's `rigging.md`), style
   in `ART_STYLE.md`: **thick bold black outlines, flat cartoon colours**. No Blender renders for 2D.
 - Rig + animation: **Rigby2D** (v0.5.1, Apache-2.0/MIT). MCP server registered as `rigby2d`
   (`node C:\Users\ethan\tools\rigby2d\src\mcp\server.js --root <repo root>`).

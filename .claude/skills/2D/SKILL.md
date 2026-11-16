@@ -1,6 +1,6 @@
 ---
-name: 2d
-description: Development standards for 2D Godot 4.7 projects in this repo (labs or studio) - project settings, renderer and texture filtering, scene structure, CharacterBody2D movement, cameras and parallax backgrounds, generating 2D art (sprites, textures, icons, UI, concept art) with the local ComfyUI server, animated characters as Rigby2D cut-out rigs built through the Rigby2D MCP server (concept, parts, AutoRig, procedural walks), code-drawn art, and how to review motion. Use whenever building or changing anything 2D, or when the user asks for a sprite, image, animated character, rig or skeleton in 2D: a 2D game or lab, 2D art, a 2D animation, or a side-scrolling scene.
+name: 2D
+description: Development standards for 2D Godot 4.7 projects in this repo (labs or studio) - project settings, renderer and texture filtering, scene structure, CharacterBody2D movement, cameras and parallax backgrounds, generating 2D art (sprites, textures, icons, UI, concept art) with the local ComfyUI server, animated characters as Rigby2D cut-out rigs built through the Rigby2D MCP server (concept, parts, AutoRig, walks generated from a gait phase, motion review; rigging.md), and code-drawn art. Use whenever building or changing anything 2D, or when the user asks for a sprite, image, animated character, rig or skeleton in 2D: a 2D game or lab, 2D art, a 2D animation, or a side-scrolling scene.
 ---
 
 # 2D development standards
@@ -56,10 +56,9 @@ ship), which decide how much rigour and asset tracking a project needs.
 |---|---|---|
 | fast, no assets (most labs) | art drawn in code with `_draw()` | "Code-drawn art" below |
 | static sprites, tiles, icons, UI, concept art | ComfyUI SDXL/FLUX + `sprite_cleanup.py` | [image-generation.md](image-generation.md) |
-| animated characters | ComfyUI concept → parts → rig and animation with the **Rigby2D MCP server** → `RigbySkeleton2D` | "Animated characters (Rigby2D MCP)" below + `labs/dino-cartoon/CLAUDE.md` |
+| animated characters | ComfyUI concept → parts → rig and animation with the **Rigby2D MCP server** → `RigbySkeleton2D` | [rigging.md](rigging.md) + `labs/dino-cartoon/CLAUDE.md` |
 
-Not sprite sheets: AI-generated frames drift off-model, and every new animation costs GPU time.
-Draw a character once, then animate it with bones.
+Not sprite sheets: draw a character once, then animate it with bones ([rigging.md](rigging.md)).
 
 Every generated asset follows the asset rules in the root `CLAUDE.md`: raw output in
 `assets/_incoming/`, review every image, explicit user approval, a manifest entry. The
@@ -75,51 +74,12 @@ workflows live in this skill's `tools/` and `workflows/`.
 - Put **tuning knobs at the top** of every script as named constants with a short comment
   (`const JUMP_POWER := 520.0  ## Bigger = higher jumps`), and keep scripts under ~150 lines.
 
-### Animated characters (Rigby2D MCP)
+## Reviewing motion
 
-Characters are cut-out rigs made in **Rigby2D** (v0.5.1) and played in Godot by the
-`RigbySkeleton2D` GDExtension. The `rigby2d` MCP server (repo root as its root, so `.rigby`
-paths are repo-relative, e.g. `labs/dino-cartoon/rigs/dinosaur.rigby`) does the rig work:
-PSD import, AutoRig, edits, animation and `export_sprite_sheet` for review. Its tools only load
-in a fresh Claude Code session; if they're missing, say so rather than working around it.
-Repeatable steps go in a project build script that calls Rigby2D's own handlers, so the whole
-rig can be rebuilt from the parts (dino-cartoon: `node tools/build_rig.mjs`).
-
-1. **Concept** with FLUX (`--workflow concept_flux`, style words from `styles.json` or the
-   project's `ART_STYLE.md`): strict side profile, every limb separated by gaps, the whole body
-   in frame, plain white background. FLUX often draws three-quarter views, so ask for 3+.
-   Approve one → `assets/concept/<c>/`.
-2. **Parts**: try Kontext isolation first, but for chunky bold-outline characters it fails
-   (returns the whole body or nonsense). Then cut parts from the concept with a Pillow script:
-   hand-measured cut lines with overlap and feathered edges, flood-fill the near limbs, repaint
-   the body behind them, far-side limbs = near limbs darkened. Keep every part on the full
-   concept canvas so positions line up. Repaint seams (e.g. extend the neck under the head) so
-   outlines never double.
-3. **Layered PSD** named in Rigby2D AutoRig's vocabulary (`torso`, `neck`, `head`, `tail`,
-   `arm l/r`, `leg l/r`, `foot`/`hand`; far side = `l`, behind the torso) → AutoRig with
-   `meshes: 'all'` and IK on the legs.
-4. **Fix-ups AutoRig can't do** by editing `project.json` in the `.rigby` zip: feet that keep
-   their world angle (`inherit: noRotationOrReflection`), IK bend direction, mesh weights so
-   long parts bend out of the body instead of hinging.
-5. **Animation as code**: generate keys from a gait phase (planted feet move linearly at ground
-   speed; body height from the planted legs; follow-through down neck and tail) with exact
-   bezier curves, written straight into the `.rigby`. Report the ground speed and keep IK reach
-   under 100 %. For bipeds, base the walk's key poses (contact, low, passing, high) on
-   `references/walk_reference.png`.
-6. **Export** to Spine-format JSON + atlas for Godot's `RigbySkeleton2D` (GDExtension in
-   `addons/rigby2d`); re-export after every rig or animation change.
-
-One build script should rebuild everything from the parts (dino-cartoon: `node tools/build_rig.mjs`).
-
-## Reviewing motion (always look before calling it done)
-
-- Contact sheet of exported frames on white with a ground line and distance ticks, to check
-  planted feet and silhouettes (`tools/contact_sheet.py` in dino-cartoon).
-- In-engine recording: `godot --path <project> --write-movie <dir>/f.png --fixed-fps 30
-  --quit-after 300 -- --autopilot`, then Read a spread of frames.
-- Measure, don't eyeball, foot sliding: a planted foot should stay put to within a pixel.
-- The quality bar for walks is the 3D walk in `labs/dino-walk`: weight, planted feet, arcs,
-  overlap and follow-through.
+Character rigs and walks are reviewed as [rigging.md](rigging.md) describes (contact sheets, recorded
+frames, measured foot sliding, the dino-walk bar). For anything else that moves, record frames
+(`godot --path <project> --write-movie <dir>/f.png --fixed-fps 30 --quit-after 300 -- --autopilot`)
+and Read a spread of them before calling it done.
 
 ## Done checklist
 

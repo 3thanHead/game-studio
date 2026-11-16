@@ -1,6 +1,6 @@
 # Generating 2D art with ComfyUI
 
-Reference for the `2d` skill. `SKILL_DIR` = `.claude/skills/2d/`. Used for sprites, textures,
+Reference for the `2D` skill. `SKILL_DIR` = `.claude/skills/2D/`. Used for sprites, textures,
 UI and concept art, and for the concepts and part edits of animated characters.
 
 - Install: `C:\Users\ethan\ComfyUI` (git checkout + `venv`, CUDA PyTorch, RTX 5070 Ti 12 GB)

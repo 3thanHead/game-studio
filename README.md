@@ -37,8 +37,8 @@ docs/                   repo-wide docs
 .claude/skills/         Claude Code skills shared by every project
   labs/                   intent: free experiments with the medium (optional family mode)
   studio/                 intent: games meant to ship, traceable and approved
-  2d/                     2D standards, ComfyUI art tools, characters via the Rigby2D MCP
-  3d/                     3D standards, models and characters via the Blender MCP
+  2D/                     2D standards, ComfyUI art tools, characters via the Rigby2D MCP
+  3D/                     3D standards, models and characters via the Blender MCP
 .vscode/                launch configs (one "Run <Project>" entry per project) + Godot path
 CLAUDE.md               instructions Claude Code reads in every session
 ```
@@ -58,12 +58,12 @@ Studio games, and labs that test an art pipeline, use the studio layout:
 
 | Project | What it explores | Renderer | Made with |
 |---|---|---|---|
-| [pips-platformer](labs/pips-platformer/) | a 2D platformer built in beats (made with my son) | Compatibility | `labs` + `2d`, art drawn in code |
-| [pips-3d-adventure](labs/pips-3d-adventure/) | the same idea in 3D (made with my son) | Forward+ | `labs` + `3d`, primitive meshes |
-| [plunger-chicken](labs/plunger-chicken/) | a plunger-grapple mechanic in 2D (made with my son) | Compatibility | `labs` + `2d`, art drawn in code |
-| [plunger-chicken-3d](labs/plunger-chicken-3d/) | the plunger grapple in 3D (made with my son) | Compatibility | `labs` + `3d`, primitive meshes |
-| [dino-walk](labs/dino-walk/) | 3D creature locomotion: a sauropod you steer or that wanders | Forward+ | `labs` + `3d`, Blender MCP model |
-| [dino-cartoon](labs/dino-cartoon/) | can a 2D cut-out rig walk as well as the 3D one? | Forward+ | `labs` + `2d`, Rigby2D rig ([CLAUDE.md](labs/dino-cartoon/CLAUDE.md)) |
+| [pips-platformer](labs/pips-platformer/) | a 2D platformer built in beats (made with my son) | Compatibility | `labs` + `2D`, art drawn in code |
+| [pips-3d-adventure](labs/pips-3d-adventure/) | the same idea in 3D (made with my son) | Forward+ | `labs` + `3D`, primitive meshes |
+| [plunger-chicken](labs/plunger-chicken/) | a plunger-grapple mechanic in 2D (made with my son) | Compatibility | `labs` + `2D`, art drawn in code |
+| [plunger-chicken-3d](labs/plunger-chicken-3d/) | the plunger grapple in 3D (made with my son) | Compatibility | `labs` + `3D`, primitive meshes |
+| [dino-walk](labs/dino-walk/) | 3D creature locomotion: a sauropod you steer or that wanders | Forward+ | `labs` + `3D`, Blender MCP model |
+| [dino-cartoon](labs/dino-cartoon/) | can a 2D cut-out rig walk as well as the 3D one? | Forward+ | `labs` + `2D`, Rigby2D rig ([CLAUDE.md](labs/dino-cartoon/CLAUDE.md)) |
 
 Controls in brief: the four beat demos show their controls on screen. dino-walk: WASD/arrows to
 steer relative to the camera, Shift to hurry, Tab toggles autopilot, drag the mouse to orbit,
@@ -88,12 +88,12 @@ specific wins.
 |---|---|---|
 | `labs` | intent only: free experiments with the medium, one question each (optional family mode) | every lab |
 | `studio` | intent only: games meant to ship, traceable, approved and structured | studio games |
-| `2d` | 2D standards; ComfyUI art (sprites, textures, concepts); animated characters with the Rigby2D MCP server; motion review | pips-platformer, plunger-chicken, dino-cartoon |
-| `3d` | 3D standards; models and animated characters with the Blender MCP server; lighting, controllers, navigation, scenery, shaders | pips-3d-adventure, plunger-chicken-3d, dino-walk |
+| `2D` | 2D standards; ComfyUI art (sprites, textures, concepts); animated characters with the Rigby2D MCP server (`rigging.md`); code-drawn art | pips-platformer, plunger-chicken, dino-cartoon |
+| `3D` | 3D standards; models and animated characters with the Blender MCP server (`rigging.md`); lighting, controllers, navigation, scenery, shaders | pips-3d-adventure, plunger-chicken-3d, dino-walk |
 
-Every project uses one skill from each axis: `labs` or `studio` says why (the intent), and `2d`
-or `3d` says how (standards and pipelines). A 2D experiment uses `labs` + `2d`; a 3D game meant
-to ship uses `studio` + `3d`.
+Every project uses one skill from each axis: `labs` or `studio` says why (the intent), and `2D`
+or `3D` says how (standards and pipelines). A 2D experiment uses `labs` + `2D`; a 3D game meant
+to ship uses `studio` + `3D`.
 
 Details: [docs/skills.md](docs/skills.md). Pipelines and toolchain:
 [docs/pipelines.md](docs/pipelines.md). Adding a skill: [.claude/skills/README.md](.claude/skills/README.md).

@@ -106,6 +106,20 @@ class SkillTests(unittest.TestCase):
                 with self.subTest(file=md.relative_to(ROOT).as_posix(), link=target):
                     self.assertTrue((md.parent / target).exists(), "broken relative link")
 
+    def test_dimension_skills_link_their_topics(self) -> None:
+        """2D/ and 3D/ each have a rigging.md, and every topic file is linked from SKILL.md."""
+        skills = ROOT / ".claude" / "skills"
+        for dim in ("2D", "3D"):
+            folder = skills / dim
+            self.assertIn(dim, [p.name for p in skills.iterdir()], "dimension skills are named 2D and 3D")
+            self.assertTrue((folder / "rigging.md").is_file(), f"{dim}/rigging.md is missing")
+            text = (folder / "SKILL.md").read_text(encoding="utf-8")
+            for topic in sorted(folder.glob("*.md")):
+                if topic.name == "SKILL.md":
+                    continue
+                with self.subTest(skill=dim, topic=topic.name):
+                    self.assertIn(f"]({topic.name})", text, "SKILL.md must link to its topic files")
+
 
 if __name__ == "__main__":
     unittest.main()
